@@ -1,0 +1,1 @@
+Spring Framework 5.0.2.RELEASE reference 번역입니다.
