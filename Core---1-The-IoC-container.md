@@ -375,3 +375,116 @@ public class SimpleMovieLister {
 ```
 
 *Constructor argument resolution*
+생성자 인수 분석 일치는 인수의 유형을 사용하여 발생합니다. bean 정의의 생성자 인수에 잠재적 인 모호성이 없으면 bean 정의에서 생성자 인수가 정의되는 순서는 bean이 인스턴스화 될 때 해당 인수가 적절한 생성자에 제공되는 순서입니다. 다음 클래스를 고려하십시오.
+```
+package x.y;
+
+public class Foo {
+
+    public Foo(Bar bar, Baz baz) {
+        // ...
+    }
+}
+```
+잠재적 모호성은 존재하지 않는 것을 가정 `Bar`하고 `Baz`클래스는 상속에 의해 관련이 없습니다. 따라서 다음과 같은 구성이 잘 작동하므로 생성자 인수 인덱스 그리고/또는 유형을 명시 적으로 `<constructor-arg/>` 요소 에 지정할 필요가 없습니다.
+```
+<beans>
+    <bean id="foo" class="x.y.Foo">
+        <constructor-arg ref="bar"/>
+        <constructor-arg ref="baz"/>
+    </bean>
+
+    <bean id="bar" class="x.y.Bar"/>
+
+    <bean id="baz" class="x.y.Baz"/>
+</beans>
+```
+다른 bean이 참조 될 때, 그 타입은 알려지고 일치가 발생할 수있다 (앞의 예제에서와 같이). Spring이 값의 타입을 결정할 수 없기 때문에  `<value>true</value>` 처럼 간단한 타입이 사용될 때, 도움없이 타입별로 일치시킬 수 없습니다. 다음 클래스를 고려하십시오.
+```
+package examples;
+
+public class ExampleBean {
+
+    // Number of years to calculate the Ultimate Answer
+    private int years;
+
+    // The Answer to Life, the Universe, and Everything
+    private String ultimateAnswer;
+
+    public ExampleBean(int years, String ultimateAnswer) {
+        this.years = years;
+        this.ultimateAnswer = ultimateAnswer;
+    }
+}
+```
+*Constructor argument type matching*
+앞의 시나리오에서 컨테이너는 `type` 속성을 사용하여 생성자 인수의 유형을 명시 적으로 지정하면 단순 유형과 일치하는 유형 을 사용할 수 있습니다.
+```
+<bean id="exampleBean" class="examples.ExampleBean">
+    <constructor-arg type="int" value="7500000"/>
+    <constructor-arg type="java.lang.String" value="42"/>
+</bean>
+```
+
+*Constructor argument index*
+이 index속성을 사용하여 생성자 인수 인덱스를 명시 적으로 지정 하십시오 .
+```
+<bean id="exampleBean" class="examples.ExampleBean">
+    <constructor-arg index="0" value="7500000"/>
+    <constructor-arg index="1" value="42"/>
+</bean>
+```
+여러 간단한 값의 모호성을 해결하는 것 외에도 인덱스를 지정하면 생성자가 동일한 유형의 인수가 두 개인 모호성이 해결됩니다. 점을 유의 인덱스가 0을 기반으로합니다 .
+
+*Constructor argument name*
+또한 값의 모호성 제거를 위해 생성자 매개 변수 이름을 사용할 수 있습니다.
+```
+<bean id="exampleBean" class="examples.ExampleBean">
+    <constructor-arg name="years" value="7500000"/>
+    <constructor-arg name="ultimateAnswer" value="42"/>
+</bean>
+```
+이 작업을 수행하려면 Spring이 생성자에서 매개 변수 이름을 찾을 수 있도록 디버그 플래그를 사용하도록 코드를 컴파일해야합니다. 디버그 플래그로 코드를 컴파일 할 수 없다면 @ConstructorProperties JDK 어노테이션을 사용 하여 생성자 인수의 이름을 명시 적으로 지정할 수 있습니다 . 샘플 클래스는 다음과 같이 보일 것입니다.
+```
+package examples;
+
+public class ExampleBean {
+
+    // Fields omitted
+
+    @ConstructorProperties({"years", "ultimateAnswer"})
+    public ExampleBean(int years, String ultimateAnswer) {
+        this.years = years;
+        this.ultimateAnswer = ultimateAnswer;
+    }
+}
+```
+
+*Setter-based dependency injection*
+Setter 기반 DI는 빈을 인스턴스화하기 위해 인수가없는 생성자 또는 인수가없는 `static` 팩토리 메소드를 호출 한 후 bean에서 setter 메소드를 호출하는 컨테이너에 의해 수행됩니다 .
+
+다음 예제에서는 순수한 setter 주입을 사용하여 종속성 주입만 할 수있는 클래스를 보여줍니다. 이 클래스는 일반적인 Java입니다. 이것은 컨테이너 관련 인터페이스, 기본 클래스 또는 주석에 대한 의존성이없는 POJO입니다.
+```
+public class SimpleMovieLister {
+
+    // the SimpleMovieLister has a dependency on the MovieFinder
+    private MovieFinder movieFinder;
+
+    // a setter method so that the Spring container can inject a MovieFinder
+    public void setMovieFinder(MovieFinder movieFinder) {
+        this.movieFinder = movieFinder;
+    }
+
+    // business logic that actually uses the injected MovieFinder is omitted...
+}
+```
+이 `ApplicationContext`클래스는 관리하는 빈에 대한 생성자 기반 및 세터 기반 DI를 지원합니다. 또한 생성자 방식을 통해 이미 일부 종속성이 주입 된 후에도 setter 기반 DI를 지원합니다. `PropertyEditor` 인스턴스와 함께 사용하여 하나의 형식에서 다른 형식으로 속성을 변환하는 `BeanDefinition` 형식으로 종속성을 구성합니다. 그러나 대부분의 Spring 사용자는 이러한 클래스를 직접적으로 사용하지 않고, XML bean 정의, 애노테이션 컴포넌트(`@Component`, `@Controller`와 같은 애노테이션이 정의된 클래스) 또는 Java 기반의 `@Configuration` 클래스의 `@Bean` 메소드를 더 선호한다. 이러한 소스는 내부적으로 `BeanDefinition`의 인스턴스로 변환되어 전체 Spring IoC 컨테이너 인스턴스를 로드하는 데 사용된다.
+
+*[Constructor-based or setter-based DI]*
+생성자 기반 및 설정자 기반 DI를 혼합 할 수 있으므로 필수 종속성 및 설정 메서드 또는 선택적 종속성에 대한 구성 메서드로 생성자를 사용하는 것이 좋습니다 . setter 메소드 에서 @Required 어노테이션을 사용하면 속성을 필수 종속성으로 만들 수 있습니다.
+
+Spring 팀은 일반적으로 애플리케이션 구성 요소를 불변 객체 로 구현 하고 필요한 종속성을 보장 할 수 없도록 생성자 삽입을 옹호 합니다 null. 또한 생성자 삽입 구성 요소는 완전히 초기화 된 상태에서 항상 클라이언트 (호출) 코드로 반환됩니다. 부수적으로, 많은 수의 생성자 인수는 나쁜 코드 냄새 이며, 클래스가 너무 많은 책임을 갖고 있으며 적절한 관심을 분리하기 위해 리팩토링되어야 함을 의미합니다.
+
+세터 주입은 주로 클래스 내에서 적절한 기본값을 할당 할 수있는 선택적 종속성에 대해서만 사용해야합니다. 그렇지 않으면 코드에서 종속성을 사용하는 모든 곳에서 null이 아닌 검사를 수행해야합니다. setter 주입의 한 가지 이점은 setter 메소드가 해당 클래스의 객체를 나중에 재구성하거나 다시 주입 할 수있게 만드는 것입니다. 따라서 JMX MBeans 를 통한 관리 는 세터 주입에 대한 매력적인 사용 사례입니다.
+
+특정 클래스에 가장 적합한 DI 스타일을 사용하십시오. 때로는 소스가없는 제 3 자 클래스를 다룰 때 선택이 이루어집니다. 예를 들어 제 3 자 클래스가 어떠한 setter 메소드도 노출시키지 않으면 생성자 주입이 DI의 유일하게 사용 가능한 형태 일 수 있습니다.
