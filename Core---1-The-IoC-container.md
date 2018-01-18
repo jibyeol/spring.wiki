@@ -214,4 +214,4 @@ Table 1. The bean definition
 
 특정 bean을 생성하는 방법에 대한 정보가 들어있는 bean 정의 외에도 `ApplicationContext` 구현은 사용자가 컨테이너 외부에서 작성한 기존 객체의 등록을 허용합니다. 이것은 `BeanFactory` 구현 `DefaultListableBeanFactory`를 리턴하는 `getBeanFactory()` 메소드를 통해 `ApplicationContext`의 `BeanFactory`에 액세스함으로써 이루어진다. `DefaultListableBeanFactory`는 `registerSingleton(..)` 및 `registerBeanDefinition(..)` 메소드를 통해 등록을 지원한다. 그러나 일반적인 application은 metadata bean 정의를 통해 정의된 bean에서만 작동한다.
 
->
+> Bean metadata와 수동으로 제공되는 싱글 톤 인스턴스는 자동 와이어링 및 기타 introspection(내성?) 단계에서 컨테이너가 컨테이너에 대해 적절히 추론 할 수 있도록 가능한 빨리 등록해야합니다. 기존 메타 데이터 및 기존 싱글 톤 인스턴스를 재정의하는 것은 어느 정도 지원되지만 런타임에 새 bean 등록 (factory에 대한 라이브 액세스와 동시에)은 공식적으로 지원되지 않으며 bean 컨테이너에서 동시 액세스 예외 및 / 또는 일관성없는 상태가 발생할 수 있습니다 .
