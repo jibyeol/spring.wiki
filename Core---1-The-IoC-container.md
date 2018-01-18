@@ -223,5 +223,18 @@ XML 기반 configuration metadata에서 `id` 그리고/또는 `name` 속성을 �
 
 빈에 대한 이름이나 ID를 제공할 필요는 없다. 이름이나 ID가 명시적으로 제공되지 않으면 컨테이너는 해당 bean에 대해 고유한 이름을 생성한다. 그러다 `ref` 요소 또는 Service Locator 스타일 조회를 사용하여 이름으로 빈을 참조하려는 경우 이름을 제공해야 한다. 이름을 제공하지 않는 이유는 내부 빈을 사용하고 collaborators(공동 작업)을 자동주입 하는 것과 관련된다.
 
-> *Bean Naming Conventions*
-> 
+> [Bean Naming Conventions]
+> 규칙은 bean 이름 지을 때 인스턴스 이름과 같은 표준 Java 규칙을 사용하는 것이다. 즉, bean 이름은 소문자로 시작하고 이후로 camel-cased를 사용한다. 이런 이름의 예는 (따옴표 없이) 'accountManager', 'accountService', 'userDao', 'loginController' 등이다.
+> Bean의 이름을 계속 지정하면 구성을보다 쉽게 ​​읽고 이해할 수 있으며 Spring AOP를 사용하는 경우 이름과 관련된 콩 세트에 조언을 적용 할 때 많은 도움이된다.
+
+> Classpath에서 컴포넌트 스캔을 사용하면, 위의 규칙에 따라 이름없는 컴포넌트에 대한 bean 이름을 생성한다. 기본적으로 간단한 클래스 이름을 사용하고 초기 문자를 소문자로 변환한다. 그러나 두 개 이상의 문자가 있고 첫 번째 문자와 두 번째 문자가 대문자인 경우는 원래의 대소문자가 보존된다. 이것들은 `java.beans.Introspector.decapitalize`(Spring이 여기서 사용하고 있는)와 같은 규칙이다.
+
+*Aliasing a bean outside the bean definition*
+Bean 정의 자체에서, `id` 속성에 지정된 최대 하나의 이름과 `name` 속성의 다른 이름의 조합을 사용하여 Bean에 둘 이상의 이름을 제공할 수 있다. 이 이름은 동일한 Bean에 대한 동등한 별명이 될 수 있으며, application의 각 구성 요소가 해당 구성 요소 자체에 고유한 bean 이름을 사용하여 공통 종속성을 참조하도록 허용하는 것과 같은 일부 상황에 유용하다.
+
+그러나 bean이 실제로 정의된 모든 별명을 지정하는 것이 항상 적절한 것은 아니다. 때로는 다른 곳에서 정의된 bean에 대한 별명을 소개하는 것이 바람직하다. 이는 대개 구성이 각 서브 시스템 사이에서 분할되는 대형 시스템에서 각 시스템마다 고유한 오브젝트 정의 세트를 갖는 경우이다. XML 기반 configuration metadata에서 `<alias/>` 요소를 사용하여 이를 수행할 수 있다.
+```
+<alias name="fromName" alias="toName"/>
+```
+이 경우, 같은 컨테이너에 있는 Bean `fromName`은 별명 정의를 사용한 후 `toName`으로 참조될 수 있다.
+
