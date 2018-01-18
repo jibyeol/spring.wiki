@@ -249,5 +249,12 @@ Bean 정의 자체에서, `id` 속성에 지정된 최대 하나의 이름과 `n
 bean 정의는 본질적으로 하나 이상의 객체를 생성하는 방법입니다. 컨테이너는 물을 때 명명 된 bean에 대한 레서피를보고, 그 bean 정의로 캡슐화 된 configuration metadata를 사용하여 실제 객체를 생성 (또는 획득)합니다.
 
 XML based configuration metadata를 사용하는 `class`경우 `<bean/>` 요소의 속성에서 인스턴스화할 객체의 유형(또는 클래스)을 지정한다. 내부적으로 `BeanDefinition` 인스턴스의 `Class` 속성인 이 `class`속성은 대개 필수이다. (예를들어, see 'Instantiation using an instance factory method' and 'Bean definition inheritance'.) 다음 두 가지 방법으로 `Class` 속성을 사용해라.
-* 
-* 
+* 일반적으로 컨테이너 자체가 생성자를 반영하여 bean을 직접 생성하는 경우에 생성될 bean 클래스를 지정하는 것은 `new` 연산자를 사용하는 Java 코드와 다소 동일하다.
+* 드문 경우이지만 컨테이너가 빈을 생성하기 위해 클래스의 `static` 팩토리 메소드를 호출하는 경우, 객체를 생성하기 위해 호출 될 `static` 팩토리 메소드를 포함하는 실제 클래스를 지정합니다. `static` 팩토리 메소드의 호출로부터 돌려 주어진 오브젝트 형은, 같은 클래스 또는 다른 클래스 일 가능성이 있습니다.
+
+[Inner class names]
+`static` 중첩 클래스에 대한 bean 정의를 구성하려면 중첩 클래스의 2진 이름을 사용해야한다.
+예를 들어서 `com.example`패키지의 `Foo`라는 클래스가 있으면 이 `Foo` 클래스에 `Bar`라는 `static` 중첩 클래스가 있는 경우 Bean 정의의 'class' 속성 값 `com.example.Foo$Bar`이다.
+이름에 `$` 문자를 사용하여 중첩 클래스 이름을 외부 클래스 이름과 구분한다.
+
+*Instantiation with a constructor*
