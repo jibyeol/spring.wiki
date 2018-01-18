@@ -238,3 +238,16 @@ Bean 정의 자체에서, `id` 속성에 지정된 최대 하나의 이름과 `n
 ```
 이 경우, 같은 컨테이너에 있는 Bean `fromName`은 별명 정의를 사용한 후 `toName`으로 참조될 수 있다.
 
+예를 들어, 서브 시스템 A의 configuration metadata는 `subsystemA-dataSource`라는 이름으로 DataSource를 참조할 수 있다. 서브시스템 B의 configuration metadata는 `subsystemA-dataSource` 라는 이름을 통해 DataSource를 참조할 수 있다. 이 두 서브 시스템을 모두 사용하는 주 응용 프로그램을 작성할 때 주 응용 프로그램은 `myApp-dataSource` 라는 이름을 통해 DataSource를 참조합니다. 세 개의 이름 모두가 MyApp 구성 메타 데이터에 추가하는 동일한 객체를 참조하게하려면 다음 별칭 정의를 사용합니다.
+```
+<alias name="subsystemA-dataSource" alias="subsystemB-dataSource"/>
+<alias name="subsystemA-dataSource" alias="myApp-dataSource" />
+```
+이제 각 구성 요서와 기본 응용 프로그램은 고유하고 다른 정의와 충돌하지 않도록 보장된 이름을 사용하여 dataSource를 참조할 수 있지만 실제로 동일한 bean을 참조한다.
+
+### 1.3.2 Instantiating beans
+bean 정의는 본질적으로 하나 이상의 객체를 생성하는 방법입니다. 컨테이너는 물을 때 명명 된 bean에 대한 레서피를보고, 그 bean 정의로 캡슐화 된 configuration metadata를 사용하여 실제 객체를 생성 (또는 획득)합니다.
+
+XML based configuration metadata를 사용하는 `class`경우 `<bean/>` 요소의 속성에서 인스턴스화할 객체의 유형(또는 클래스)을 지정한다. 내부적으로 `BeanDefinition` 인스턴스의 `Class` 속성인 이 `class`속성은 대개 필수이다. (예를들어, see 'Instantiation using an instance factory method' and 'Bean definition inheritance'.) 다음 두 가지 방법으로 `Class` 속성을 사용해라.
+* 
+* 
