@@ -191,3 +191,27 @@ context.refresh();
 그런 다음 `getBean`을 사용하여 bean의 인스턴스를 검색할 수 있다. `ApplicationContext` 인터페이스는 bean을 검색하기 위한 몇 가지 다른 메소드가 있지만, 이상적인 application 코드에서는 이를 사용해서는 안된다. 사실, application 코드는 `getBean()` 메소드에 대한 호출을 전혀 가지지 않아야 하므로 Spring API에 전혀 의존하지 않는다. 예를 들어 Spring의 웹 프레임워크와의 통합은 컨트롤러 및 JSF 관리 bean과 같은 다양한 웹 프레임워크 구성요소에 대한 종속성 주입을 제공하므로 metadata(예 : autowiring annotation)를 통해 특정 bean에 대한 종속성을 선언할 수 있다.
 
 ## 1.3 Bean overview
+Spring IoC 컨테이너는 하나 이상의 Bean을 관리한다. 이러한 bean은 사용자가 컨테이너에 제공하는 configuration metadata(예 : XML `<bean/>` 정의 형식)로 작성된다.
+
+컨테이너 내부에서 이러한 bean 정의는 `BeanDefinition`(다른 정보들 사이에서) 다음 메타데이터를 포함하는 객체로 표현됩니다.
+* 패키지 수식 클래스 명 : 일반적으로 정의되고 있는 bean의 실제의 구현 클래스
+* bean이 컨테이너에서 작동하는 방법 (범위, 수명주기 콜백 등)을 나타내는 bean 행동 구성 요소
+* bean이 작업을 수행하는데 필요한 다른 bean에 대한 참조; 이러한 참조는 collaborators 또는 dependencies이라고도 한다.
+* 새로 생성된 객체에 설정할 기타 구성 설정 (예 : 연결 풀을 관리하는 bean에서 사용할 연결 수 또는 풀의 크기 제한)
+
+이 metadata는 각 bean 정의를 구성하는 속성 세트로 변환된다.
+
+Table 1. The bean definition
+* class : Instantiating beans
+* name : Naming beans
+* scope : Bean scopes
+* constructor arguments : Dependency Injection
+* properties : Dependency Injection
+* autowiring mode : Autowiring collaborators
+* lazy-initialization mode : Initialization callbacks
+* initialization method : Initialization callbacks
+* destruction method : Destruction callbacks
+
+특정 bean을 생성하는 방법에 대한 정보가 들어있는 bean 정의 외에도 `ApplicationContext` 구현은 사용자가 컨테이너 외부에서 작성한 기존 객체의 등록을 허용합니다. 이것은 `BeanFactory` 구현 `DefaultListableBeanFactory`를 리턴하는 `getBeanFactory()` 메소드를 통해 `ApplicationContext`의 `BeanFactory`에 액세스함으로써 이루어진다. `DefaultListableBeanFactory`는 `registerSingleton(..)` 및 `registerBeanDefinition(..)` 메소드를 통해 등록을 지원한다. 그러나 일반적인 application은 metadata bean 정의를 통해 정의된 bean에서만 작동한다.
+
+>
