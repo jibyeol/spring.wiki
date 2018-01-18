@@ -3,8 +3,8 @@
 * AOP(Aspect-Oriented Programming)
 
 
-## 1. The IoC container
-### 1.1 Spring IoC 컨테이너와 Bean에 대한 소개
+# 1. The IoC container
+## 1.1 Spring IoC 컨테이너와 Bean에 대한 소개
  IoC는 Dependency Injection(DI)이라고도 한다. 이것은 객체가 생성자 인수, 팩토리 메소드에 대한 인수 또는 팩토리 메소드에서 생성되거나 리턴된 객체 인스턴스에 설정된 특성을 통해서만 종속성, 즉 작업하는 다른 객체를 정의하는 프로세스이다. 컨테이너는 Bean을 작성할 때 이러한 종석성을 주입한다. 이 과정은 근본적으로 반전이므로 Inversion of Control(IoC)이다. IoC에서 클래스를 직접 생성하거나 Service Locator 패턴과 같은 메커니즘을 사용하여 종속성의 인스턴스 또는 위치를 제어한다.
 
 `org.springframework.beans` 및 `org.springframework.context`패키지는 Spring Framework의 IoC 컨테이너의 기초이다. `BeanFactory` 인터페이스는 모든 유형의 개체를 관리할 수 있는 고급 구성 메커니즘을 제공한다. `ApplicationContext`는 `BeanFactory`의 하위 인터페이스이다. 이것은 Spring's AOP 특징들과 통합하기 쉽다. (국제화를 위한) 메세지 자원 처리, 이벤트 발행; `WebApplicationContext`처럼 웹 응용 프로그램에서 사용하기 위한 것과 같은 응용 프로그램 계층 별 컨텍스트가 있다.
@@ -13,7 +13,7 @@
 
 Spring에서는 애플리케이션의 백본을 형성하고 Spring IoC 컨테이너에 의해 관리되는 객체를 Bean이라고 부른다. Bean은 Spring IoC 컨테이너에 의해 인스턴스화, 어셈블링 및 관리되는 객체이다. 그렇지 않으면 빈은 단순히 응용 프로그램의 많은 객체 중 하나이다. 빈들과 그 사이의 의존성은 컨테이너가 사용하는 컨피규레이션 메타 데이터에 반영된다.
 
-### 1.2 Container overview
+## 1.2 Container overview
 인터페이스 `org.springframework.context.ApplicationContext`는 Spring IoC 컨테이너를 나타내면서 앞서 언급한 bean을 인스턴스화, 구성 및 어셈블할 책임이 있다. 컨테이너는 구성 메타 데이터를 읽음으로써 인스턴스화, 구성 및 어셈블할 객체에 대한 지침을 가져온다. 구성 메타데이터는 XML, Java 어노테이션 또는 Java 코드로 표시된다. 이 도구를 사용하면 응용 프로그램을 구성하는 객체와 그러한 객체 간 풍부한 상호 종속성을 표현할 수 있다.
 
 `ApplicationContext` 인터페이스의 여러 구현은 Spring과 함께 즉시 제공된다. 독립 실행형 응용 프로그램에서는 `ClassPathXmlApplicationContext` 또는 `FileSystemXmlApplicationContext`의 인스턴스를 만드는 것이 일반적이다. XMl은 컨피규레이션 메타데이터를 정의하기 위한 전통적인 형식이었지만 컨테이너에 Java 주석이나 코드를 메타데이터 형식으로 사용하도록 지시할 수 있다. 이러한 XML 형식은 적은 양의 XML 구성을 제공함으로써 선언적으로 추가 메타 데이터 형식을 지원한다.
@@ -23,7 +23,7 @@ Spring에서는 애플리케이션의 백본을 형성하고 Spring IoC 컨테�
 다음 다이어그램은 Spring 작동 원리를 개괄적으로 보여준다. 응용프로그램 클래스는 구성 메타 데이터와 결합되어 `ApplicationContext` 작성되고 초기화된 후 완전히 구성되고 실행 가능한 시스템 또는 응용 프로그램을 갖게된다.
 ![그림1. Spring IoC 컨테이너](https://docs.spring.io/spring/docs/5.0.2.RELEASE/spring-framework-reference/images/container-magic.png)
 
-#### 1.2.1 Configuration metadata
+### 1.2.1 Configuration metadata
 앞의 다이어그램에서 볼 수 있듯이, Spring IoC 컨테이너는 구성 메타 데이터의 형태를 사용한다. 이 구성 메타 데이터는 애플리케이션 개발자가 Spring 컨테이너에게 애플리케이션의 객체를 인스턴스화, 구성 및 어셈블하도록 지시하는 방법을 나타낸다.
 
 Configuration metadata는 전통적으로 간단하고 직관적인 XML형식으로 제공되며, 이 장의 대부분은 Spring IoC 컨테이너의 주요 개념과 기능을 전달하는데 사용된다.
@@ -59,7 +59,7 @@ Spring 설정은 컨테이너가 관리해야하는 하나 이상의 빈 정의�
 ```
 이 `id` 속성은 개별 bean 정의를 식별하는데 사용하는 문자열이다. `class` 속성은 빈의 유형을 정의하고 정규화된 클래스 이름을 사용한다. id 속성의 값은 공동 작업 객체를 나타낸다. 공동 작업 객체를 참조하기 위한 XML은 이 예제에 표시되지 않았다. -- 종속성(Dependencies) 참조
 
-#### 1.2.2 Instantiating a container
+### 1.2.2 Instantiating a container
 
 Spring IoC 컨테이너를 인스턴스화하는 것은 간단하다. `ApplicationContext` 생성자에 제공되는 위치 경로는 실제로 컨테이너가 Java `CLASSPATH` 등의 로컬 파일 시스템과 같은 다양한 외부 리소스의 configuration metadata를 로드할 수 있도록하는 리소스 문자열이다.
 ```
@@ -156,7 +156,7 @@ beans {
 ```
 이 설정 스타일은 XML bean 정의와 거의 동일하며 Spring의 XML 설정 네임 스페이스를 지원한다. 또한 "importBeans" 지시문을 통해 XML Bean 정의 파일을 가져올 수 있다.
 
-#### 1.2.3 Using the container
+### 1.2.3 Using the container
 `ApplicationContext`는 다른 bean과 그 의존성의 레지스트리를 관리할 수 있는 고급 팩토리의 인터페이스이다. 메소드 `T getBean(String name, Class<T> requiredType)`를 사용해서 bean의 인스턴스를 검색할 수 있다.
 
 `ApplicationContext`는 다음과 같이 bean정의를 읽고 액세스할 수 있다.
@@ -171,3 +171,23 @@ PetStoreService service = context.getBean("petStore", PetStoreService.class);
 List<String> userList = service.getUsernameList();
 ```
 Groovy 설정을 사용하면 부트 스트래핑이 매우 비슷해보이며 Groovy를 인식하는 다른 컨텍스트 구현 클래스(XML Bean 정의도 이해할 수 있음)가 있다.
+```
+ApplicationContext context = new GenericGroovyApplicationContext("services.groovy", "daos.groovy");
+```
+가장 유연한 변형은 `GenericApplicationContext`이며 리더 위임자와 함께 사용된다. XML 파일용 `XmlBeanDefinitionReader` 사용:
+```
+GenericApplicationContext context = new GenericApplicationContext();
+new XmlBeanDefinitionReader(context).loadBeanDefinitions("services.xml", "daos.xml");
+context.refresh();
+```
+또는 Grooby 파일의 경우 `GroovyBeanDefinitionReader`를 사용:
+```
+GenericApplicationContext context = new GenericApplicationContext();
+new GroovyBeanDefinitionReader(context).loadBeanDefinitions("services.groovy", "daos.groovy");
+context.refresh();
+```
+이러한 리더 위임자는 동일한 `ApplicationContext`에서 혼합되고 매칭되어 원할 경우 다양한 구성 소스의 bean정의를 읽을 수 있다.
+
+그런 다음 `getBean`을 사용하여 bean의 인스턴스를 검색할 수 있다. `ApplicationContext` 인터페이스는 bean을 검색하기 위한 몇 가지 다른 메소드가 있지만, 이상적인 application 코드에서는 이를 사용해서는 안된다. 사실, application 코드는 `getBean()` 메소드에 대한 호출을 전혀 가지지 않아야 하므로 Spring API에 전혀 의존하지 않는다. 예를 들어 Spring의 웹 프레임워크와의 통합은 컨트롤러 및 JSF 관리 bean과 같은 다양한 웹 프레임워크 구성요소에 대한 종속성 주입을 제공하므로 metadata(예 : autowiring annotation)를 통해 특정 bean에 대한 종속성을 선언할 수 있다.
+
+## 1.3 Bean overview
