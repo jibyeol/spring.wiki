@@ -214,4 +214,14 @@ Table 1. The bean definition
 
 특정 bean을 생성하는 방법에 대한 정보가 들어있는 bean 정의 외에도 `ApplicationContext` 구현은 사용자가 컨테이너 외부에서 작성한 기존 객체의 등록을 허용합니다. 이것은 `BeanFactory` 구현 `DefaultListableBeanFactory`를 리턴하는 `getBeanFactory()` 메소드를 통해 `ApplicationContext`의 `BeanFactory`에 액세스함으로써 이루어진다. `DefaultListableBeanFactory`는 `registerSingleton(..)` 및 `registerBeanDefinition(..)` 메소드를 통해 등록을 지원한다. 그러나 일반적인 application은 metadata bean 정의를 통해 정의된 bean에서만 작동한다.
 
-> Bean metadata와 수동으로 제공되는 싱글 톤 인스턴스는 자동 와이어링 및 기타 introspection(내성?) 단계에서 컨테이너가 컨테이너에 대해 적절히 추론 할 수 있도록 가능한 빨리 등록해야합니다. 기존 메타 데이터 및 기존 싱글 톤 인스턴스를 재정의하는 것은 어느 정도 지원되지만 런타임에 새 bean 등록 (factory에 대한 라이브 액세스와 동시에)은 공식적으로 지원되지 않으며 bean 컨테이너에서 동시 액세스 예외 및 / 또는 일관성없는 상태가 발생할 수 있습니다 .
+> Bean metadata와 수동으로 제공되는 싱글 톤 인스턴스는 자동 와이어링 및 기타 introspection(내성?) 단계에서 컨테이너가 컨테이너에 대해 적절히 추론 할 수 있도록 가능한 빨리 등록해야한다. 기존 메타 데이터 및 기존 싱글 톤 인스턴스를 재정의하는 것은 어느 정도 지원되지만 런타임에 새 bean 등록 (factory에 대한 라이브 액세스와 동시에)은 공식적으로 지원되지 않으며 bean 컨테이너에서 동시 액세스 예외 및 / 또는 일관성없는 상태가 발생할 수 있다.
+
+### 1.3.1 Naming beans
+모든 빈에는 하나 이상의 식별자가 있다. 이러한 식별자는 Bean을 호스팅하는 컨테이너내에서 고유해야한다. bean은 대개 단 하나의 식별자를 가지고 있지만, 하나 이상의 식별자가 필요한 경우 여분의 식별자는 별칭으로 간주될 수 있다.
+
+XML 기반 configuration metadata에서 `id` 그리고/또는 `name` 속성을 사용하여 Bean 식별자를 지정한다. 이 `id` 속성을 사용하면 정확히 하나의 id를 지정할 수 있다. 일반적으로 이러한 이름은 영숫자('myBean', 'fooService' 등)이지만 특수 문자도 포함할 수 있다. bean에 다른 별명을 도입하려는 경우, `name` 속성에 쉼표(`,`), 세미콜론(`;`) 또는 공백으로 구분하여 지정할 수 있다. Spring 3.1 이전의 버전에서 `id` 속성은 가능한 문자를 제한하는 `xsd:ID` 유형으로 정의되었다. 3.1부터는 `xsd:string` 유형으로 정의된다. bean `id` 고유성은 여전히 컨테이너에 의해 시행되지만 XML 파서는 더이상 필요하지 않다.
+
+빈에 대한 이름이나 ID를 제공할 필요는 없다. 이름이나 ID가 명시적으로 제공되지 않으면 컨테이너는 해당 bean에 대해 고유한 이름을 생성한다. 그러다 `ref` 요소 또는 Service Locator 스타일 조회를 사용하여 이름으로 빈을 참조하려는 경우 이름을 제공해야 한다. 이름을 제공하지 않는 이유는 내부 빈을 사용하고 collaborators(공동 작업)을 자동주입 하는 것과 관련된다.
+
+> *Bean Naming Conventions*
+> 
