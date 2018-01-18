@@ -969,3 +969,370 @@ c:namespace로 생성자 기반 종속성 삽입 예제를 살펴 보자.
 
 </beans>
 ```
+`c:` namespace는 생성자 인수를 이름으로 설정하기 위해 `p:`(빈 참조에 대한 후행 참조)과 동일한 규칙을 사용합니다. 그리고 XSD 스키마에서 정의되지 않았지만 (심지어 Spring 코어 내부에 존재 함) 선언되어야합니다.
+
+드문 경우로 생성자 인수 이름을 사용할 수없는 경우 (일반적으로 바이트 코드가 디버깅 정보없이 컴파일 된 경우) 인수 색인에 대한 대체를 사용할 수 있습니다.
+```
+<!-- c-namespace index declaration -->
+<bean id="foo" class="x.y.Foo" c:_0-ref="bar" c:_1-ref="baz"/>
+```
+
+> XML 문법으로 인해, 인덱스 표기법은 XML 속성 이름이 숫자로 시작할 수 없기 때문에 (비록 일부 IDE가 허용하더라도) 앞에 `_`이 존재해야합니다.
+
+실제로 생성자 해석 메커니즘은 인수를 매칭하는 데 매우 효율적이므로 실제로 필요하지 않으면 구성을 통해 이름 표기법을 사용하는 것이 좋습니다.
+
+*Compound property names*
+
+Bean 특성을 설정할 때 최종 특성 이름을 제외한 경로의 모든 구성 요소가 널 (null)이 아닌 한 복합 또는 중첩 특성 이름을 사용할 수 있습니다. 다음 bean 정의를 고려하십시오.
+```
+<bean id="foo" class="foo.Bar">
+    <property name="fred.bob.sammy" value="123" />
+</bean>
+```
+`foo` 빈은 `fred` 프로퍼티를 가지고 있습니다. 이 프로퍼티는 `sammy` 프로퍼티를 갖는 `bob` 프로퍼티를 가지며, 마지막 `sammy` 프로퍼티는 `123`으로 설정됩니다. 이것이 작동하려면 `foo`의 `fred` 프로퍼티와 `bob` 프로퍼티 bean가 구축 된 후 `fred`의 `null`이 될 수 없거나 `NullPointerException`이 Throw됩니다.
+
+### 1.4.3 Using depends-on
+빈이 다른 bean의 종속성 인 경우, 보통 한 bean이 다른 bean의 특성으로 설정됨을 의미합니다. 일반적으로 XML 기반 구성 메타 데이터의 `<ref />` 요소를 사용하여이 작업을 수행합니다. 그러나 bean 사이의 의존성은 덜 직접적입니다. 예를 들어 데이터베이스 드라이버 등록과 같이 클래스의 정적 초기화 프로그램을 트리거해야합니다. `depends-on` 속성은이 요소를 사용하는 bean이 초기화되기 전에 명시 적으로 하나 이상의 Bean을 초기화하도록 강제 할 수 있습니다. 다음 예제는 `depends-on` 속성을 사용하여 단일 bean에 대한 종속성을 표현합니다.
+```
+<bean id="beanOne" class="ExampleBean" depends-on="manager"/>
+<bean id="manager" class="ManagerBean" />
+```
+여러 bean에 대한 종속성을 표현하려면, 유효한 분리 문자로 사용되는 쉼표, 공백 및 세미콜론과 함께 `depends-on` 속성 값으로 bean 이름 목록을 제공하십시오.
+```
+<bean id="beanOne" class="ExampleBean" depends-on="manager,accountDao">
+    <property name="manager" ref="manager" />
+</bean>
+
+<bean id="manager" class="ManagerBean" />
+<bean id="accountDao" class="x.y.jdbc.JdbcAccountDao" />
+```
+Bean 정의의 `depends-on` 속성은 초기화 시간 종속성과 싱글 톤 bean의 경우에만 해당 파괴 시간 종속성을 모두 지정할 수 있습니다. 주어진 빈과의 의존 관계를 정의하는 의존 빈은 주어진 빈 자체가 파괴되기 전에 먼저 파괴된다. 따라서 `depends-on`은 종료 순서를 제어 할 수 있습니다.
+
+### 1.4.4. Lazy-initialized beans
+기본적으로 `ApplicationContext` 구현은 초기화 프로세스의 일부로 모든 싱글 톤 Bean을 열심히 만들고 구성합니다. 일반적으로이 사전 인스턴스화는 바람직합니다. 구성 또는 주변 환경의 오류가 몇 시간 또는 며칠 후에 즉시 발견되기 때문입니다. 이 동작이 바람직하지 않은 경우 bean 정의를 lazy-initialized로 표시하여 singleton bean의 사전 인스턴스화를 방지 할 수 있습니다. lazy-initialized Bean은 Bean이 시작될 때가 아니라 Bean 인스턴스가 처음 요청 될 때 Bean 인스턴스를 생성하도록 IoC 컨테이너에 지시한다.
+
+XML에서의 동작은 `<bean />` 요소의 `lazy-init` 속성에 의해 제어됩니다. 예 :
+```
+<bean id="lazy" class="com.foo.ExpensiveToCreateBean" lazy-init="true"/>
+<bean name="not.lazy" class="com.foo.AnotherBean"/>
+```
+이전 구성이 `ApplicationContext`에 의해 소비 될 때 `ApplicationContext`가 시작될 때 lazy라는 빈은 미리 인스턴스화되지 않지만 `not.lazy` 빈은 열렬하게 미리 인스턴스화됩니다.
+
+그러나 지연 초기화 된 bean이 지연 초기화되지 않은 싱글 톤 bean의 종속성 일 때, `ApplicationContext`는 싱글 톤의 종속성을 만족해야하기 때문에 시작할 때 지연 초기화 된 빈을 작성합니다. lazy로 초기화 된 bean은 lazy로 초기화되지 않은 다른 곳의 singleton bean으로 주입된다.
+
+`<beans />` 요소의 `default-lazy-init` 속성을 사용하여 컨테이너 수준에서 지연 초기화를 제어 할 수도 있습니다. 예 :
+```
+<beans default-lazy-init="true">
+    <!-- no beans will be pre-instantiated... -->
+</beans>
+```
+
+### 1.4.5. Autowiring collaborators
+Spring 컨테이너는 협력 빈들 사이의 관계를 자동 연결 (autowire) 할 수있다. Spring이 `ApplicationContext`의 내용을 검사함으로써 당신의 bean을 위해 협력자 (다른 bean)를 자동적으로 해석하도록 할 수있다. 자동 와이어 링은 다음과 같은 이점이 있습니다.
+
+* Autowiring은 프로퍼티 나 생성자의 인자를 지정할 필요성을 크게 줄여줍니다. (이 장의 다른 곳에서 논의 된 bean 템플릿과 같은 다른 메커니즘도이 점에서 중요합니다.)
+* Autowiring은 객체가 진화하면서 구성을 업데이트 할 수 있습니다. 예를 들어 클래스에 종속성을 추가해야하는 경우 구성을 수정할 필요없이 해당 종속성을 자동으로 충족시킬 수 있습니다. 따라서 자동 와이어 링은 코드 기반이보다 안정적 일 때 명시 적 배선으로 전환하는 옵션을 무효화하지 않고 개발 중에 특히 유용 할 수 있습니다.
+
+XML 기반 설정 메타 데이터 [2]를 사용할 때 `<bean />` 요소의 `autowire` 속성을 사용하여 bean 정의에 autowire 모드를 지정합니다. autowiring 기능에는 네 가지 모드가 있습니다. 빈마다 autowiring을 지정하면 자동 줄 바꿈을 선택할 수 있습니다.
+
+Table 2. Autowiring modes
+* no : (기본값) autowiring 없음. 빈 참조는 ref 요소를 통해 정의되어야합니다. 공동 작업자를 명시 적으로 지정하면 제어력과 명확성이 높아지기 때문에 대규모 배포에서는 기본 설정을 변경하지 않는 것이 좋습니다. 어느 정도까지는 시스템의 구조를 문서화합니다.
+* byName : 속성 이름에 의한 자동 연결. Spring은 autowired 할 필요가있는 프라퍼티와 같은 이름의 bean을 찾는다. 예를 들어, bean 정의가 이름으로 autowire로 설정되고 master 속성을 포함하면 (즉, setMaster (..) 메소드가있는 경우) Spring은 master라는 bean 정의를 찾아서이를 사용하여 재산.
+* byType : 컨테이너에 속성 유형의 Bean 하나가 정확히 존재하는 경우 속성을 자동으로 허용합니다. 둘 이상 존재하는 경우 치명적인 예외가 발생합니다. 이는 해당 bean에 대한 byType autowiring을 사용할 수 없음을 나타냅니다. 일치하는 빈이 없으면 아무 것도 발생하지 않습니다. 속성이 설정되지 않았습니다.
+* constructor : byType과 유사하지만 생성자 인수에 적용됩니다. 컨테이너에 생성자 인수 유형의 Bean이 하나도 정확히 없으면 치명적인 오류가 발생합니다.
+
+byType 또는 생성자 autowiring 모드를 사용하면 배열과 입력 된 컬렉션을 연결할 수 있습니다. 이 경우 예상되는 유형과 일치하는 컨테이너 내의 모든 autowire 후보가 종속성을 충족시키기 위해 제공됩니다. 예상되는 키 유형이 `String` 인 경우 강력하게 형식화 된지도를 자동 배열 할 수 있습니다. 자동 맵 값은 예상되는 유형과 일치하는 모든 빈 인스턴스로 구성되며 맵 키에는 해당 bean 이름이 포함됩니다.
+
+autowire 동작과 autowiring이 완료된 후에 수행되는 종속성 검사를 결합 할 수 있습니다.
+
+*Limitations and disadvantages of autowiring (한계와 단점)*
+
+자동 와이어 링은 프로젝트에서 일관되게 사용할 때 가장 잘 작동합니다. autowiring이 일반적으로 사용되지 않는다면 개발자가 하나 또는 두 개의 bean 정의만을 연결하는 것을 혼란스럽게 할 수 있습니다.
+
+자동 와이어 링의 한계와 단점을 고려하십시오.
+
+* `propertyy` 및 `constructor-arg` 설정의 명시 적 종속성은 항상 autowiring보다 우선합니다. Primitive, `Strings`, `Classes` (그리고 그러한 간단한 속성의 배열)와 같은 소위 단순 속성을 autowire 할 수 없습니다. 이 제한은 디자인에 의한 것입니다.
+* 자동 배선은 명시 적 배선보다 정확하지 않습니다. 위 테이블에서 언급했듯이, Spring은 예기치 않은 결과를 초래할 수도있는 애매한 경우에 추측을 피하기 위해주의를 기울이지 만 Spring 관리 객체 간의 관계는 더 이상 명시 적으로 문서화되지 않습니다.
+* Spring 컨테이너에서 문서를 생성 할 수있는 도구에서는 와이어 링 정보를 사용할 수 없습니다.
+* 컨테이너 내의 여러 bean 정의는 autowired 될 setter 메소드 또는 생성자 인수에 의해 지정된 유형과 일치 할 수 있습니다. 배열, 컬렉션 또는지도의 경우 반드시 문제가되는 것은 아닙니다. 그러나 단일 값을 예상하는 종속성의 경우이 모호성은 임의로 해결되지 않습니다. 고유 한 Bean 정의가 없으면 예외가 발생합니다.
+
+후자의 시나리오에는 몇 가지 옵션이 있습니다.
+
+* 명시적인 배선을 위해 자동 배선을 포기합니다.
+* 다음 섹션에서 설명하는 것처럼 `autowire-candidate` 속성을 false로 설정하여 bean 정의에 대한 autowiring을 피하십시오.
+* `<bean />` 요소의 `primary` 속성을 true로 설정하여 단일 bean 정의를 기본 후보로 지정하십시오.
+* 주석 기반 컨테이너 구성에 설명 된대로 주석 기반 구성에서 사용 가능한보다 세밀한 제어를 구현하십시오.
+
+*Excluding a bean from autowiring*
+
+Bean별로, 자동 와이어 링으로부터 Bean을 제외시킬 수 있습니다. Spring의 XML 형식에서 `<bean />` 요소의 `autowire-candidate` 속성을 `false`로 설정하십시오. 컨테이너는 autowiring 인프라 (`@Autowired`와 같은 어노테이션 스타일 설정 포함)에서 특정 bean 정의를 사용할 수 없게 만든다.
+
+> `autowire-candidate` 속성은 유형 기반 autowiring에만 영향을 주도록 설계되었습니다. 이름으로 명시 적 참조를 영향을주지 않으며, 지정된 bean이 autowire 후보로 표시되지 않아도 해결됩니다. 결과적으로, 이름에 따른 autowiring은 이름이 일치하면 bean을 삽입합니다.
+
+Bean 이름에 대한 패턴 일치를 기반으로 autowire 후보를 제한 할 수도 있습니다. 최상위 `<beans />` 요소는 `default-autowire-candidates` 속성 내에 하나 이상의 패턴을 허용합니다. 예를 들어, autowire 후보 상태를 이름이 Repository로 끝나는 Bean으로 제한하려면 * Repository 값을 제공하십시오. 여러 패턴을 제공하려면 쉼표로 구분 된 목록으로 정의하십시오. bean 정의 `autowire-candidate` 속성에 대해 `true` 또는 `false`의 명시 적 값이 항상 우선하며, 그러한 bean의 경우 패턴 일치 규칙이 적용되지 않습니다.
+
+이러한 기술은 autowiring을 통해 다른 bean에 삽입하고 싶지 않은 bean에 유용합니다. 자동 제외를 사용하여 제외 된 Bean 자체를 구성 할 수 없다는 것을 의미하지는 않습니다. 오히려 bean 자체는 다른 bean을 autowiring하기위한 후보가 아닙니다.
+
+### 1.4.6. Method injection
+대부분의 응용 프로그램 시나리오에서 컨테이너의 대부분의 bean은 singleton입니다. 싱글 톤 빈이 다른 싱글 톤 빈과 협업해야하거나 비 싱글 톤 빈이 다른 비 싱글 톤 빈과 협업해야하는 경우 일반적으로 하나의 빈을 다른 빈의 프로퍼티로 정의하여 종속성을 처리합니다. 빈 수명주기가 다른 경우 문제가 발생합니다. 싱글 톤 빈 A가 비 싱글 톤 (프로토 타입) 빈 B를 사용할 필요가 있다고 가정 해보십시오. 컨테이너는 싱글 톤 빈 A를 한 번만 생성하므로 속성을 설정할 기회가 하나뿐입니다. 컨테이너는 필요할 때마다 bean A에 bean B의 새 인스턴스를 제공 할 수 없습니다.
+
+해결책은 통제의 반전을 막는 것입니다. Bean A는 `ApplicationContextAware` 인터페이스를 구현하여 컨테이너를 인식하게 할 수 있으며 bean A가 필요로 할 때마다 컨테이너에 대한 getBean ( "B") 호출로 (일반적으로 새로운) bean B 인스턴스를 요청할 수 있습니다. 다음은이 접근법의 예입니다.
+```
+// a class that uses a stateful Command-style class to perform some processing
+package fiona.apple;
+
+// Spring-API imports
+import org.springframework.beans.BeansException;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
+
+public class CommandManager implements ApplicationContextAware {
+
+    private ApplicationContext applicationContext;
+
+    public Object process(Map commandState) {
+        // grab a new instance of the appropriate Command
+        Command command = createCommand();
+        // set the state on the (hopefully brand new) Command instance
+        command.setState(commandState);
+        return command.execute();
+    }
+
+    protected Command createCommand() {
+        // notice the Spring API dependency!
+        return this.applicationContext.getBean("command", Command.class);
+    }
+
+    public void setApplicationContext(
+            ApplicationContext applicationContext) throws BeansException {
+        this.applicationContext = applicationContext;
+    }
+}
+```
+앞에서 언급 한 내용은 비즈니스 코드가 스프링 프레임 워크를 인식하고 결합하기 때문에 바람직하지 않습니다. Spring IoC 컨테이너의 다소 고급 기능인 메소드 삽입 (Method Injection)은이 유스 케이스가 깔끔하게 처리되도록한다.
+
+이 블로그 엔트리에서 Method Injection에 대한 동기를 더 읽을 수 있습니다.[링크](https://spring.io/blog/2004/08/06/method-injection/)
+
+*Lookup method injection*
+
+조회 메소드 삽입은 컨테이너가 컨테이너 관리 Bean의 메소드를 대체하여 컨테이너의 다른 명명 된 Bean에 대한 조회 결과를 리턴하는 기능입니다. 조회에는 일반적으로 이전 절에서 설명한 시나리오와 같은 프로토 타입 bean이 포함됩니다. Spring Framework는 메소드를 오버라이드하는 서브 클래스를 동적으로 생성하기 위해 CGLIB 라이브러리의 바이트 코드 생성을 사용하여이 메소드 삽입을 구현합니다.
+
+* 이 동적 서브 클래 싱이 작동하려면 Spring 빈 컨테이너가 서브 클래스화할 클래스가 `final`이 될 수 없으며 재정의 할 메소드도 `final`이 될 수 없습니다.
+* `abstract` 메소드가있는 클래스를 유닛 테스트하려면 클래스를 직접 서브 클래스 화하고 `abstract` 메소드의 스텁 구현을 제공해야합니다.
+* 특정 클래스를 픽업해야하는 구성 요소 스캐닝에는 구체적인 방법이 필요합니다.
+* 또 다른 중요한 제한점은 팩토리 메소드에서 조회 메소드가 작동하지 않으며, 특히 컨테이너가 인스턴스 작성을 담당하지 않으므로 구성 클래스의 `@Bean` 메소드와 작동하지 않으므로 런타임 생성 서브 클래스를 작성할 수 없다는 것입니다 즉석에서.
+
+앞의 코드 조각에서 `CommandManager` 클래스를 살펴보면 Spring 컨테이너가 `createCommand ()` 메서드의 구현을 동적으로 재정의한다는 것을 알 수 있습니다. 재 작업 한 예제에서 볼 수 있듯이 `CommandManager` 클래스에는 Spring 종속성이 없습니다.
+```
+package fiona.apple;
+
+// no more Spring imports!
+
+public abstract class CommandManager {
+
+    public Object process(Object commandState) {
+        // grab a new instance of the appropriate Command interface
+        Command command = createCommand();
+        // set the state on the (hopefully brand new) Command instance
+        command.setState(commandState);
+        return command.execute();
+    }
+
+    // okay... but where is the implementation of this method?
+    protected abstract Command createCommand();
+}
+```
+
+삽입 할 메소드 (이 경우 `CommandManager`)가 포함 된 클라이언트 클래스에서 주입 할 메소드에는 다음 형식의 서명이 필요합니다.
+```
+<public|protected> [abstract] <return-type> theMethodName(no-arguments);
+```
+메소드가 `abstract` 메소드의 경우, 동적으로 생성 된 서브 클래스는이 메소드를 구현합니다. 그렇지 않으면 동적으로 생성 된 하위 클래스가 원래 클래스에 정의 된 구체적인 메서드를 재정의합니다. 예 :
+```
+<!-- a stateful bean deployed as a prototype (non-singleton) -->
+<bean id="myCommand" class="fiona.apple.AsyncCommand" scope="prototype">
+    <!-- inject dependencies here as required -->
+</bean>
+
+<!-- commandProcessor uses statefulCommandHelper -->
+<bean id="commandManager" class="fiona.apple.CommandManager">
+    <lookup-method name="createCommand" bean="myCommand"/>
+</bean>
+```
+commandManager로 식별 된 bean은 myCommand bean의 새 인스턴스가 필요할 때마다 자체 메소드 `createCommand ()`를 호출합니다. `myCommand` bean을 실제로 필요한 경우 프로토 타입으로 전개하는 데주의해야합니다. 싱글 톤일 경우 매번 `myCommand` bean의 동일한 인스턴스가 리턴됩니다.
+
+또는 주석 기반 구성 요소 모델 내에서 `@Lookup` 주석을 통해 조회 방법을 선언 할 수 있습니다.
+```
+public abstract class CommandManager {
+
+    public Object process(Object commandState) {
+        Command command = createCommand();
+        command.setState(commandState);
+        return command.execute();
+    }
+
+    @Lookup("myCommand")
+    protected abstract Command createCommand();
+}
+```
+또는 더 관용적으로, 당신은 룩업 메소드의 선언 된 반환 유형에 대해 해결되는 타겟 빈에 의존 할 수 있습니다 :
+```
+public abstract class CommandManager {
+
+    public Object process(Object commandState) {
+        MyCommand command = createCommand();
+        command.setState(commandState);
+        return command.execute();
+    }
+
+    @Lookup
+    protected abstract MyCommand createCommand();
+}
+```
+일반적으로, 추상 주석 클래스가 기본적으로 무시되는 Spring의 컴포넌트 검색 규칙과 호환 될 수 있도록, 이러한 주석 첨부 룩업 메소드를 구체적인 스텁 구현으로 선언합니다. 이 제한은 명시 적으로 등록되거나 명시 적으로 가져온 Bean 클래스의 경우에는 적용되지 않습니다.
+
+> 다르게 범위가 지정된 대상 빈을 액세스하는 또 다른 방법은 `ObjectFactory` / `Provider` 주입 지점입니다. Scoped 빈을 종속성으로 확인하십시오.
+
+> 관심있는 독자는 `org.springframework.beans.factory.config` 패키지에있는 `ServiceLocatorFactoryBean`을 사용할 수 있음을 알 수 있습니다.
+
+*Arbitrary method replacement*
+
+룩업 메소드 삽입보다 덜 유용한 메소드 주입은 관리 빈의 임의의 메소드를 다른 메소드 구현으로 대체하는 기능입니다. 기능이 실제로 필요할 때까지 사용자는이 섹션의 나머지 부분을 건너 뛰어도됩니다.
+
+XML 기반 구성 메타 데이터를 사용하면 `replaced-method` 요소를 사용하여 배치 된 bean에 대해 기존 메소드 구현을 다른 것으로 대체 할 수 있습니다. 우리가 재정의하려는 computeValue 메소드로 다음 클래스를 생각해보십시오 :
+```
+public class MyValueCalculator {
+
+    public String computeValue(String input) {
+        // some real code...
+    }
+
+    // some other methods...
+}
+```
+`org.springframework.beans.factory.support.MethodReplacer` 인터페이스를 구현하는 클래스는 새로운 메소드 정의를 제공합니다.
+```
+/**
+ * meant to be used to override the existing computeValue(String)
+ * implementation in MyValueCalculator
+ */
+public class ReplacementComputeValue implements MethodReplacer {
+
+    public Object reimplement(Object o, Method m, Object[] args) throws Throwable {
+        // get the input value, work with it, and return a computed result
+        String input = (String) args[0];
+        ...
+        return ...;
+    }
+}
+```
+원래 클래스를 전개하고 메소드 대체를 지정하는 bean 정의는 다음과 같습니다.
+```
+<bean id="myValueCalculator" class="x.y.z.MyValueCalculator">
+    <!-- arbitrary method replacement -->
+    <replaced-method name="computeValue" replacer="replacementComputeValue">
+        <arg-type>String</arg-type>
+    </replaced-method>
+</bean>
+
+<bean id="replacementComputeValue" class="a.b.c.ReplacementComputeValue"/>
+```
+`<replaced-method />` 요소 내에 포함 된 하나 이상의 `<arg-type />` 요소를 사용하여 재정의 할 메서드의 메서드 서명을 나타낼 수 있습니다. 인수의 서명은 메소드가 오버로드되어 있고 클래스 내에 여러 변형이있는 경우에만 필요합니다. 편의상 인수의 유형 문자열은 완전한 유형의 이름의 부분 문자열 일 수 있습니다. 예를 들어, 다음은 모두 `java.lang.String`과 일치합니다.
+```
+java.lang.String
+String
+Str
+```
+인수의 수는 각 가능한 선택을 구별하기에 충분하기 때문에이 바로 가기는 인수 유형과 일치하는 가장 짧은 문자열 만 입력 할 수있게하여 많은 입력을 줄일 수 있습니다.
+
+## 1.5. Bean scopes
+Bean 정의를 작성할 때, 해당 Bean 정의로 정의 된 클래스의 실제 인스턴스를 작성하기위한 레서피를 작성합니다. Bean 정의가 레시피라는 개념은 클래스와 마찬가지로 단일 레시피에서 많은 객체 인스턴스를 생성 할 수 있기 때문에 중요합니다.
+
+특정 bean 정의에서 작성된 오브젝트에 플러그인 될 다양한 종속성 및 구성 값뿐만 아니라 특정 bean 정의에서 작성된 오브젝트의 범위를 제어 할 수 있습니다. 이 접근법은 강력하고 융통성이있어서 Java 클래스 수준에서 객체의 범위에서 베이킹하지 않고 구성을 통해 만드는 객체의 범위를 선택할 수 있습니다. Bean은 여러 범위 중 하나에 배포되도록 정의 될 수 있습니다. 즉, Spring 프레임 워크는 여섯 개의 범위를 지원하며 네 가지 중 하나는 웹 인식 `ApplicationContext`를 사용하는 경우에만 사용할 수 있습니다.
+
+다음 범위가 즉시 지원됩니다. 사용자 지정 범위를 만들 수도 있습니다.
+
+Table 3. Bean scopes
+* singleton : (기본값) 단일 Bean 정의를 Spring IoC 컨테이너 당 하나의 객체 인스턴스로 범위 지정한다.
+* prototype : 단일 Bean 정의를 원하는 수의 오브젝트 인스턴스로 확장합니다.
+* request : 단일 bean 정의를 단일 HTTP 요청의 라이프 사이클 범위로 범위 지정합니다. 즉, 각 HTTP 요청에는 단일 Bean 정의의 뒷면에서 작성된 Bean의 자체 인스턴스가 있습니다. 웹 인식 Spring ApplicationContext의 컨텍스트에서만 유효합니다.
+* session : 단일 Bean 정의를 HTTP 세션의 라이프 사이클 범위로 확장합니다. 웹 인식 Spring ApplicationContext의 컨텍스트에서만 유효합니다.
+* application : 단일 Bean 정의를 ServletContext의 라이프 사이클 범위로 범위 지정합니다. 웹 인식 Spring ApplicationContext의 컨텍스트에서만 유효합니다.
+* websocket : 단일 bean 정의를 WebSocket의 라이프 사이클 범위로 범위 지정합니다. 웹 인식 Spring ApplicationContext의 컨텍스트에서만 유효합니다.
+
+> Spring 3.0부터는 쓰레드 스코프가 사용 가능하지만 기본적으로 등록되지 않았다. 자세한 내용은 `SimpleThreadScope` 설명서를 참조하십시오. 이 또는 다른 사용자 정의 범위를 등록하는 방법에 대한 지침은 사용자 정의 범위 사용을 참조하십시오.
+
+### 1.5.1. The singleton scope
+싱글 톤 빈의 하나의 공유 인스턴스 만 관리되며 해당 빈 정의와 일치하는 id가있는 빈에 대한 모든 요청은 그 하나의 특정 빈 인스턴스가 Spring 컨테이너에 의해 리턴된다.
+
+다시 말해, Bean 정의를 정의 할 때 단일 톤으로 범위가 지정되면 Spring IoC 컨테이너는 해당 Bean 정의로 정의 된 객체의 인스턴스를 정확히 하나 생성한다. 이 단일 인스턴스는 이러한 싱글 톤 bean의 캐시에 저장되며, 그 이후의 모든 요청과 참조 된 bean에 대한 참조는 캐시 된 오브젝트를 리턴합니다.
+
+![](https://docs.spring.io/spring/docs/5.0.2.RELEASE/spring-framework-reference/images/singleton.png)
+
+Singleton Bean에 대한 Spring의 개념은 Gang of Four (GoF) 패턴 책에 정의 된 Singleton 패턴과 다릅니다. GoF Singleton은 ClassLoader 당 하나의 특정 클래스 인스턴스 만 생성되도록 객체의 범위를 하드 코드합니다. Spring 싱글 톤의 범위는 컨테이너 및 콩마다 가장 잘 묘사됩니다. 즉, 단일 Spring 컨테이너에서 특정 클래스에 대해 하나의 bean을 정의하면 Spring 컨테이너는 해당 bean 정의로 정의 된 클래스의 인스턴스 하나만 생성합니다. 싱글 톤 범위는 Spring의 기본 범위입니다. XML에서 bean을 단일 객체로 정의하려면 다음과 같이 작성합니다.
+```
+<bean id="accountService" class="com.foo.DefaultAccountService"/>
+
+<!-- the following is equivalent, though redundant (singleton scope is the default) -->
+<bean id="accountService" class="com.foo.DefaultAccountService" scope="singleton"/>
+```
+
+### 1.5.2. The prototype scope
+bean deployment의 non-singleton, prototype 범위는 특정 bean에 대한 요청이있을 때마다 새로운 bean 인스턴스를 생성합니다. 즉, bean은 다른 bean으로 주입되거나 컨테이너에서 `getBean ()` 메소드 호출을 통해 bean을 요청합니다. 원칙적으로 모든 stateful bean에 대한 프로토 타입 범위와 stateless beans에 대한 singleton 범위를 사용하십시오.
+
+다음 다이어그램은 Spring 프로토 타입 범위를 보여줍니다. 일반적인 DAO는 대화 상태를 유지하지 않기 때문에 데이터 액세스 개체 (DAO)는 일반적으로 프로토 타입으로 구성되지 않습니다. 이 작성자가 싱글 톤 다이어그램의 핵심을 재사용하는 것이 더 쉬웠습니다.
+
+![](https://docs.spring.io/spring/docs/5.0.2.RELEASE/spring-framework-reference/images/prototype.png)
+
+다음 예제는 XML에서 bean을 프로토 타입으로 정의합니다.
+```
+<bean id="accountService" class="com.foo.DefaultAccountService" scope="prototype"/>
+```
+다른 범위와는 달리 Spring은 프로토 타입 빈의 전체 라이프 사이클을 관리하지 않습니다. 컨테이너는 프로토 타입 객체를 인스턴스화, 구성 및 어셈블 한 다음 프로토 타입 인스턴스를 더 이상 기록하지 않고 클라이언트에 전달합니다. 따라서 초기화 라이프 사이클 콜백 메소드는 범위에 관계없이 모든 객체에서 호출되지만 프로토 타입의 경우 구성된 라이프 사이클 콜백은 호출되지 않습니다. 클라이언트 코드는 프로토 타입 범위 객체를 정리하고 프로토 타입 bean이 보유하고있는 값 비싼 리소스를 릴리스해야합니다. Spring 컨테이너가 프로토 타입 범위의 빈에 의해 보유 된 리소스를 해제하게하려면, 커밋되어야하는 빈에 대한 참조를 보유하고있는 커스텀 빈 포스트 프로세서를 사용해 보라.
+
+어떤면에서, 프로토 타입 범위의 bean에 대한 Spring 컨테이너의 역할은 Java `new` 연산자를 대체한다. 그 시점을 지난 모든 라이프 사이클 관리는 클라이언트가 처리해야합니다. (Spring 컨테이너에서 빈의 라이프 사이클에 대한 자세한 내용은 라이프 사이클 콜백을 참조하십시오.)
+
+### 1.5.3. Singleton beans with prototype-bean dependencies
+프로토 타입 빈에 종속성이있는 단일 범위의 빈을 사용하는 경우 인스턴스화시 종속성이 해결된다는 점에 유의하십시오. 따라서 프로토 타입 범위의 bean을 싱글 톤 범위의 bean에 종속성을 주입하면 새로운 프로토 타입 bean이 인스턴스화 된 다음 종속 bean에 종속성이 주입됩니다. 프로토 타입 인스턴스는 싱글 톤 범위의 빈에 제공되는 유일한 인스턴스입니다.
+
+그러나 싱글 톤 범위의 bean이 런타임시 반복적으로 프로토 타입 범위의 빈 인스턴스를 획득하기를 원한다고 가정 해보자. Spring 컨테이너가 싱글 톤 빈을 인스턴스화하고 의존성을 해결하고 주입 할 때, 한 번만 발생하기 때문에, 프로토 타입 범위의 빈을 싱글 톤 빈에 의존성 삽입 할 수 없다. 런타임에 프로토 타입 bean의 새 인스턴스가 두 번 이상 필요하면 메소드 삽입을 참조하십시오.
+
+### 1.5.4. Request, session, application, and WebSocket scopes
+요청, 세션, 응용 프로그램 및 websocket 범위는 웹 인식 Spring ApplicationContext 구현 (예 : XmlWebApplicationContext)을 사용하는 경우에만 사용할 수 있습니다. 이러한 범위를 ClassPathXmlApplicationContext와 같은 일반적인 Spring IoC 컨테이너와 함께 사용하면 알 수없는 Bean 범위에 대해 불평하는 IllegalStateException이 발생합니다.
+
+*Initial web configuration*
+
+`request`, `session`, `application` 및 `websocket` 레벨 (웹 범위 콩)에서 콩의 범위 지정을 지원하려면 콩을 정의하기 전에 약간의 초기 구성이 필요합니다. (이 초기 설정은 표준 범위, `singletom` 및 `prototype`에는 필요하지 않습니다.)
+
+이 초기 설정을 수행하는 방법은 특정 Servlet 환경에 따라 다릅니다.
+
+Spring Web MVC에서 범위가 지정된 bean에 접근하면 사실상 Spring `DispatcherServlet`에 의해 처리되는 요청 내에서 특별한 설정이 필요하지 않습니다. `DispatcherServlet`은 이미 모든 관련 상태를 노출합니다.
+
+Spring의 `DispatcherServlet` (예를 들어, JSF 또는 Struts를 사용할 때) 외부에서 요청이 처리 된 Servlet 2.5 웹 컨테이너를 사용하는 경우 `org.springframework.web.context.request.RequestContextListener` `ServletRequestListener`를 등록해야합니다. Servlet 3.0 이상에서는 `WebApplicationInitializer` 인터페이스를 통해 프로그래밍 방식으로 수행 할 수 있습니다. 또는 이전 컨테이너의 경우 웹 응용 프로그램의 `web.xml` 파일에 다음 선언을 추가합니다.
+```
+<web-app>
+    ...
+    <listener>
+        <listener-class>
+            org.springframework.web.context.request.RequestContextListener
+        </listener-class>
+    </listener>
+    ...
+</web-app>
+```
+Alternatively, if there are issues with your listener setup, consider using Spring’s `RequestContextFilter`. The filter mapping depends on the surrounding web application configuration, so you have to change it as appropriate.
+```
+<web-app>
+    ...
+    <filter>
+        <filter-name>requestContextFilter</filter-name>
+        <filter-class>org.springframework.web.filter.RequestContextFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>requestContextFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+    ...
+</web-app>
+```
+`DispatcherServlet`, `RequestContextListener`, and `RequestContextFilter` all do exactly the same thing, namely bind the HTTP request object to the Thread that is servicing that request. This makes beans that are request- and session-scoped available further down the call chain.
