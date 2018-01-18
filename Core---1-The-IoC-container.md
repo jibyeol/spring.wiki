@@ -260,4 +260,4 @@ XML based configuration metadata를 사용하는 `class`경우 `<bean/>` 요소�
 *Instantiation with a constructor*
 생성자 접근법으로 빈을 생성하면 모든 정상 클래스가 Spring에서 사용 가능하고 호환 가능하다. 즉, 개발중인 클래스는 특정 인터페이스를 구현하거나 특정 방식으로 코딩 할 필요가 없다. 간단히 bean 클래스를 지정하면 충분하다. 그러나 특정 bean에 대해 사용하는 IoC 유형에 따라 기본 (비어있는) 생성자가 필요할 수 있다.
 
-Spring IoC 컨테이너는 관리 하고자 하는 클래스를 사실상 관리 할 수있다. 진정한 JavaBeans를 관리하는 것에 국한되지 않다. 대부분의 Spring 사용자는 기본 (인수 없음) 생성자와 적절한 setter 및 getter를 컨테이너의 속성 다음에 모델링 한 실제 JavaBeans를 선호한다. 컨테이너에 더 많은 비 - bean 스타일 클래스를 가질 수도 있다. 예를 들어, 절대적으로 JavaBean 스펙을 따르지 않는 레거시 연결 풀을 사용해야하는 경우, Spring도이를 관리 할 수 ​​있다.
+Spring IoC 컨테이너는 관리하고자하는 클래스를 사실상 관리할 수 있다; 진정한 JavaBeans를 관리하는 것에 국한되지않는다. 대부분의 Spring 사용자는 기본 생성자(인수 없음)와 적절한 setter 및 getter를 컨테이너의 속성 다음에 모델링 한 실제 JavaBeans를 선호한다. 컨테이너에 더 많은 비 - bean 스타일 클래스를 가질 수도 있다. 예를 들어, 절대적으로 JavaBean 스펙을 따르지 않는 레거시 연결 풀을 사용해야하는 경우, Spring도이를 관리 할 수 ​​있다.
