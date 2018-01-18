@@ -358,6 +358,7 @@ DI 원리로 코드가 더 깨끗하고 객체가 종속성을 제공받을 때 
 DI는 Constructor 기반 종속성 주입 과 Setter 기반 종속성 주입 이라는 두 가지 주요 변종에 존재합니다 .
 
 *Constructor-based dependencyy injection*
+
 생성자 기반 DI는 컨테이너가 여러 종속 변수를 나타내는 여러 개의 인수로 생성자를 호출함으로써 수행됩니다. Bean을 생성하기위한 특정 인수를 가진 `static`팩토리 메소드를 호출하는 것은 거의 동일하며, 이 논의는 생성자와 `static`팩토리 메소드 에 대한 인수를 유사하게 취급합니다. 다음 예제는 생성자 삽입으로만 종속성 주입 될 수있는 클래스를 보여줍니다. 이 클래스에 특별한 것은 없으며 컨테이너 고유의 인터페이스, 기본 클래스 또는 주석에 의존하지 않는 POJO입니다.
 ```
 public class SimpleMovieLister {
@@ -375,6 +376,7 @@ public class SimpleMovieLister {
 ```
 
 *Constructor argument resolution*
+
 생성자 인수 분석 일치는 인수의 유형을 사용하여 발생합니다. bean 정의의 생성자 인수에 잠재적 인 모호성이 없으면 bean 정의에서 생성자 인수가 정의되는 순서는 bean이 인스턴스화 될 때 해당 인수가 적절한 생성자에 제공되는 순서입니다. 다음 클래스를 고려하십시오.
 ```
 package x.y;
@@ -418,6 +420,7 @@ public class ExampleBean {
 }
 ```
 *Constructor argument type matching*
+
 앞의 시나리오에서 컨테이너는 `type` 속성을 사용하여 생성자 인수의 유형을 명시 적으로 지정하면 단순 유형과 일치하는 유형 을 사용할 수 있습니다.
 ```
 <bean id="exampleBean" class="examples.ExampleBean">
@@ -427,6 +430,7 @@ public class ExampleBean {
 ```
 
 *Constructor argument index*
+
 이 index속성을 사용하여 생성자 인수 인덱스를 명시 적으로 지정 하십시오 .
 ```
 <bean id="exampleBean" class="examples.ExampleBean">
@@ -437,6 +441,7 @@ public class ExampleBean {
 여러 간단한 값의 모호성을 해결하는 것 외에도 인덱스를 지정하면 생성자가 동일한 유형의 인수가 두 개인 모호성이 해결됩니다. 점을 유의 인덱스가 0을 기반으로합니다 .
 
 *Constructor argument name*
+
 또한 값의 모호성 제거를 위해 생성자 매개 변수 이름을 사용할 수 있습니다.
 ```
 <bean id="exampleBean" class="examples.ExampleBean">
@@ -461,6 +466,7 @@ public class ExampleBean {
 ```
 
 *Setter-based dependency injection*
+
 Setter 기반 DI는 빈을 인스턴스화하기 위해 인수가없는 생성자 또는 인수가없는 `static` 팩토리 메소드를 호출 한 후 bean에서 setter 메소드를 호출하는 컨테이너에 의해 수행됩니다 .
 
 다음 예제에서는 순수한 setter 주입을 사용하여 종속성 주입만 할 수있는 클래스를 보여줍니다. 이 클래스는 일반적인 Java입니다. 이것은 컨테이너 관련 인터페이스, 기본 클래스 또는 주석에 대한 의존성이없는 POJO입니다.
@@ -481,6 +487,7 @@ public class SimpleMovieLister {
 이 `ApplicationContext`클래스는 관리하는 빈에 대한 생성자 기반 및 세터 기반 DI를 지원합니다. 또한 생성자 방식을 통해 이미 일부 종속성이 주입 된 후에도 setter 기반 DI를 지원합니다. `PropertyEditor` 인스턴스와 함께 사용하여 하나의 형식에서 다른 형식으로 속성을 변환하는 `BeanDefinition` 형식으로 종속성을 구성합니다. 그러나 대부분의 Spring 사용자는 이러한 클래스를 직접적으로 사용하지 않고, XML bean 정의, 애노테이션 컴포넌트(`@Component`, `@Controller`와 같은 애노테이션이 정의된 클래스) 또는 Java 기반의 `@Configuration` 클래스의 `@Bean` 메소드를 더 선호한다. 이러한 소스는 내부적으로 `BeanDefinition`의 인스턴스로 변환되어 전체 Spring IoC 컨테이너 인스턴스를 로드하는 데 사용된다.
 
 *[Constructor-based or setter-based DI]*
+
 생성자 기반 및 세터 기반 DI를 혼합 할 수 있으므로 필수 종속성 및 세터 메서드 또는 선택적 종속성에 대한 구성 메서드로 생성자를 사용하는 것이 좋습니다 . setter 메소드 에서 @Required 어노테이션을 사용하면 속성을 필수 종속성으로 만들 수 있습니다.
 
 Spring 팀은 일반적으로 애플리케이션 구성 요소를 불변 객체로 구현하고 필요한 종속성이 null이 아닌지 확인하기 위해 생성자 삽입을 옹호합니다. 또한 생성자 삽입 구성 요소는 완전히 초기화 된 상태에서 항상 클라이언트 (호출) 코드로 반환됩니다. 부수적으로, 많은 수의 생성자 인수는 나쁜 코드 냄새 이며, 클래스가 너무 많은 책임을 갖고 있으며 적절한 관심을 분리하기 위해 리팩토링되어야 함을 의미합니다.
@@ -490,6 +497,7 @@ Spring 팀은 일반적으로 애플리케이션 구성 요소를 불변 객체�
 특정 클래스에 가장 적합한 DI 스타일을 사용하십시오. 때로는 소스가없는 제 3 자 클래스를 다룰 때 선택이 이루어집니다. 예를 들어 제 3 자 클래스가 어떠한 setter 메소드도 노출시키지 않으면 생성자 주입이 DI의 유일하게 사용 가능한 형태 일 수 있습니다.
 
 *Dependency resolution process*
+
 컨테이너는 다음과 같이 Bean 의존성 분석을 수행합니다.
 * `ApplicationContext`는 모든 bean을 설명하는 구성 메타 데이터로 작성되고 초기화됩니다. 구성 메타 데이터는 XML, Java 코드 또는 주석을 통해 지정 될 수 있습니다.
 * 각각의 빈의 의존성은 프로퍼티, 생성자 인자, 또는 정적 생성자 메소드 대신에 정적 팩토리 메소드에 대한 인수의 형태로 표현됩니다. 이러한 종속성은 bean이 실제로 작성 될 때 bean에 제공됩니다 .
@@ -499,3 +507,465 @@ Spring 팀은 일반적으로 애플리케이션 구성 요소를 불변 객체�
 Spring 컨테이너는 컨테이너가 생성 될 때 각 bean의 설정을 검증한다. 그러나 bean 속성 자체는 bean 이 실제로 작성 될 때까지 설정되지 않습니다. 컨테이너가 생성 될 때 Beans는 singleton-scope이고 미리 인스턴스화되도록 설정된 (기본값) 빈들이 생성됩니다. 범위는 Bean scopes 에서 정의됩니다 . 그렇지 않으면 Bean은 요청 될 때만 생성됩니다. 빈의 생성은 잠재적으로 빈의 그래프가 생성되도록합니다. 빈의 의존성과 그 종속성의 종속성 (등등)이 생성되고 할당되기 때문입니다. 이러한 종속성들 사이의 해상도 불일치는 늦게, 즉 영향을받는 빈의 처음 생성시에 나타날 수 있습니다.
 
 *[Circular dependencies]*
+
+주 생성자 주입을 사용하는 경우 확인할 수없는 순환 종속성 시나리오를 만들 수 있습니다.
+
+예 : 클래스 A는 생성자 삽입을 통해 클래스 B의 인스턴스를 요구하고 클래스 B는 생성자 주입을 통해 클래스 A의 인스턴스를 필요로합니다. 클래스 A와 B가 서로 주입되도록 Bean을 구성하면 Spring IoC 컨테이너는 런타임에이 순환 참조를 감지하고 `BeanCurrentlyInCreationException`를 throw합니다 .
+
+한 가지 가능한 솔루션은 생성자가 아닌 설정자가 구성하도록 일부 클래스의 소스 코드를 편집하는 것입니다. 또는 생성자 주입을 피하고 setter 주입 만 사용하십시오. 즉, 권장되지는 않지만 setter 주입을 사용하여 순환 종속성을 구성 할 수 있습니다.
+
+일반적인 경우 (순환 의존성이 없음)와 달리, 빈 A와 빈 B 사이의 순환 종속성은 완전히 초기화되기 전에 bean 중 하나가 다른 것으로 주입되도록합니다 (고전적인 닭 / 계란 시나리오).
+
+-------
+
+일반적으로 Spring이 올바른 일을 할 수 있다고 믿을 수 있습니다. 컨테이너가 로드 될 때 존재하지 않는 bean에 대한 참조 및 순환 종속성과 같은 구성 문제점을 감지합니다. Spring은 속성을 설정하고 빈이 실제로 생성 될 때 가능한 한 늦게 의존성을 해결합니다. 즉, 올바르게 로드 된 Spring 컨테이너는 나중에 객체 또는 그 의존성 중 하나를 생성하는 데 문제가있는 경우 객체를 요청할 때 예외를 생성 할 수 있습니다. 예를 들어, bean은 누락되었거나 유효하지 않은 특성으로 인해 예외를 던집니다. 잠재적으로 일부 구성 문제의 가시성이 지연되는 이유는 다음과 같습니다.`ApplicationContext`의 구현은 기본적으로 싱글 톤 빈을 미리 인스턴스화합니다. 이러한 bean이 실제로 필요하기 전에 이들 bean을 생성하기위한 약간의 초기 시간과 메모리를 필요로하면서, 나중에는 아니고 `ApplicationContext`가 생성 될 때 구성 문제를 발견하게됩니다. 싱글 톤 빈이 미리 초기화되지 않고 지연 초기화 될 수 있도록이 기본 동작을 여전히 재정의 할 수 있습니다.
+
+순환 종속성이없는 경우, 하나 이상의 협업 bean이 종속 bean에 주입 될 때, 각 협업 bean은 종속 bean에 주입되기 전에 완전히 구성됩니다. 즉, bean A가 bean B에 의존성을 가지면 Spring IoC 컨테이너는 bean A에 setter 메소드를 호출하기 전에 bean B를 완전히 구성합니다. 즉, bean은 인스턴스화됩니다 (인스턴스화되지 않은 단일 객체가 아닌 경우). 의존성이 설정되고 관련 라이프 사이클 메소드 (예 : 구성된 init 메소드 또는 InitializingBean 콜백 메소드 )가 호출됩니다.
+
+*Examples of dependency injection*
+
+다음 예제는 setter 기반 DI에 XML 기반 구성 메타 데이터를 사용합니다. Spring XML 설정 파일의 작은 부분은 몇 가지 bean 정의를 지정한다.
+```
+<bean id="exampleBean" class="examples.ExampleBean">
+    <!-- setter injection using the nested ref element -->
+    <property name="beanOne">
+        <ref bean="anotherExampleBean"/>
+    </property>
+
+    <!-- setter injection using the neater ref attribute -->
+    <property name="beanTwo" ref="yetAnotherBean"/>
+    <property name="integerProperty" value="1"/>
+</bean>
+
+<bean id="anotherExampleBean" class="examples.AnotherBean"/>
+<bean id="yetAnotherBean" class="examples.YetAnotherBean"/>
+```
+```
+public class ExampleBean {
+
+    private AnotherBean beanOne;
+
+    private YetAnotherBean beanTwo;
+
+    private int i;
+
+    public void setBeanOne(AnotherBean beanOne) {
+        this.beanOne = beanOne;
+    }
+
+    public void setBeanTwo(YetAnotherBean beanTwo) {
+        this.beanTwo = beanTwo;
+    }
+
+    public void setIntegerProperty(int i) {
+        this.i = i;
+    }
+}
+```
+앞의 예제에서 setter는 XML 파일에 지정된 속성과 일치하도록 선언됩니다. 다음 예제에서는 생성자 기반 DI를 사용합니다.
+```
+<bean id="exampleBean" class="examples.ExampleBean">
+    <!-- constructor injection using the nested ref element -->
+    <constructor-arg>
+        <ref bean="anotherExampleBean"/>
+    </constructor-arg>
+
+    <!-- constructor injection using the neater ref attribute -->
+    <constructor-arg ref="yetAnotherBean"/>
+
+    <constructor-arg type="int" value="1"/>
+</bean>
+
+<bean id="anotherExampleBean" class="examples.AnotherBean"/>
+<bean id="yetAnotherBean" class="examples.YetAnotherBean"/>
+```
+```
+public class ExampleBean {
+
+    private AnotherBean beanOne;
+
+    private YetAnotherBean beanTwo;
+
+    private int i;
+
+    public ExampleBean(
+        AnotherBean anotherBean, YetAnotherBean yetAnotherBean, int i) {
+        this.beanOne = anotherBean;
+        this.beanTwo = yetAnotherBean;
+        this.i = i;
+    }
+}
+```
+Bean 정의에 지정된 생성자 인수는의 `ExampleBean` 생성자에 대한 인수로 사용됩니다.
+
+이제 생성자를 사용하는 대신 Spring이 `static` 팩토리 메소드를 호출하여 객체의 인스턴스를 반환하도록 지시 한이 예제의 변형을 고려해보십시오.
+```
+<bean id="exampleBean" class="examples.ExampleBean" factory-method="createInstance">
+    <constructor-arg ref="anotherExampleBean"/>
+    <constructor-arg ref="yetAnotherBean"/>
+    <constructor-arg value="1"/>
+</bean>
+
+<bean id="anotherExampleBean" class="examples.AnotherBean"/>
+<bean id="yetAnotherBean" class="examples.YetAnotherBean"/>
+```
+```
+public class ExampleBean {
+
+    // a private constructor
+    private ExampleBean(...) {
+        ...
+    }
+
+    // a static factory method; the arguments to this method can be
+    // considered the dependencies of the bean that is returned,
+    // regardless of how those arguments are actually used.
+    public static ExampleBean createInstance (
+        AnotherBean anotherBean, YetAnotherBean yetAnotherBean, int i) {
+
+        ExampleBean eb = new ExampleBean (...);
+        // some other operations...
+        return eb;
+    }
+}
+```
+`static` factory 메소드 에 대한 인수는 `<constructor-arg/>` 구성 요소를 통해 제공되며 실제로 생성자가 사용 된 것과 완전히 동일합니다. factory 메소드가 리턴하는 클래스의 유형은 `static` factory 메소드를 포함하는 클래스와 동일한 유형일 필요는 없지만, 이 예에서는 그렇습니다. 인스턴스 (정적이지 않은) 팩토리 메소드는 본질적으로 동일한 방식으로 사용됩니다 ( factory-bean속성 대신 속성을 사용하는 것 외에 class). 따라서 여기서는 세부 사항을 설명하지 않습니다.
+
+### 1.4.2 Dependencies and configuration in detail
+이전 섹션에서 언급했듯이 bean 속성 및 생성자 인수를 다른 관리 Bean (공동 작업자)에 대한 참조 또는 인라인으로 정의 된 값으로 정의 할 수 있습니다. Spring의 XML 기반 설정 메타 데이타는이 목적을 위해 `<property />`와 `<constructor-arg />` 요소 내의 하위 요소 유형을 지원한다.
+
+*Straight values (primitives, Strings, and so on)*
+
+요소의 `value`속성은 `<property/>`속성 또는 생성자 인수를 사람이 읽을 수있는 문자열 표현으로 지정합니다. Spring의 변환 서비스는 이 값을 `String`에서 실제 유형의 등록 정보 또는 인수 로 변환하는 데 사용됩니다 .
+```
+<bean id="myDataSource" class="org.apache.commons.dbcp.BasicDataSource" destroy-method="close">
+    <!-- results in a setDriverClassName(String) call -->
+    <property name="driverClassName" value="com.mysql.jdbc.Driver"/>
+    <property name="url" value="jdbc:mysql://localhost:3306/mydb"/>
+    <property name="username" value="root"/>
+    <property name="password" value="masterkaoli"/>
+</bean>
+```
+다음 예제에서는 보다 간결한 XML 구성을 위해 p-namespace를 사용합니다 .
+```
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:p="http://www.springframework.org/schema/p"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+    http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="myDataSource" class="org.apache.commons.dbcp.BasicDataSource"
+        destroy-method="close"
+        p:driverClassName="com.mysql.jdbc.Driver"
+        p:url="jdbc:mysql://localhost:3306/mydb"
+        p:username="root"
+        p:password="masterkaoli"/>
+
+</beans>
+```
+위의 XML은 보다 간결합니다. 그러나 IntelliJ IDEA 또는 Bean 정의를 작성할 때 자동 속성 완성을 지원하는 STS ( Spring Tool Suite ) 와 같은 IDE를 사용하지 않는 한, 오타가 디자인 시간이 아닌 런타임에 발견 됩니다. 이러한 IDE 지원을 적극 권장합니다.
+
+다음 `java.util.Properties`과 같이 인스턴스를 구성 할 수도 있습니다 .
+```
+<bean id="mappings"
+    class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+
+    <!-- typed as a java.util.Properties -->
+    <property name="properties">
+        <value>
+            jdbc.driver.className=com.mysql.jdbc.Driver
+            jdbc.url=jdbc:mysql://localhost:3306/mydb
+        </value>
+    </property>
+</bean>
+```
+Spring 컨테이너는 JavaBeans `PropertyEditor` 메커니즘 을 사용하여 `<value/>`요소 내부의 텍스트를 `java.util.Properties`인스턴스 로 변환합니다. 이것은 좋은 지름길이며, Spring 팀이 `value` 속성 스타일보다 중첩 된 `<value />` 요소 사용을 선호하는 몇 가지 장소 중 하나입니다.
+
+*The idref element*
+
+이 `idref`요소는 컨테이너에있는 다른 bean 의 id (문자열 값 - 참조가 아님)를 `<constructor-arg/>`또는 `<property/>` 요소 로 전달하는 오류를 방지하는 방법 일뿐 입니다.
+
+```
+<bean id="theTargetBean" class="..."/>
+
+<bean id="theClientBean" class="...">
+    <property name="targetName">
+        <idref bean="theTargetBean"/>
+    </property>
+</bean>
+```
+위의 Bean 정의 스니펫은 (런타임에) 다음 스니펫과 정확하게 동일합니다.
+```
+<bean id="theTargetBean" class="..." />
+
+<bean id="client" class="...">
+    <property name="targetName" value="theTargetBean"/>
+</bean>
+```
+`idref` 태그를 사용하면 컨테이너가 전개시 참조 된 이름의 bean이 실제로 존재하는지 검증 할 수 있으므로 첫 번째 양식은 두 번째 양식보다 바람직합니다. 두 번째 변형에서 클라이언트 bean의 `targetName` 특성에 전달 된 값에 대해 유효성 검사가 수행되지 않습니다. 오타는 클라이언트 빈이 실제로 인스턴스화 될 때만 발견 될 수 있습니다 (치명적인 결과가 발생할 가능성이 높음). `client` bean이 프로토 타입 bean 인 경우,이 오타와 결과 예외는 컨테이너가 전개 된 후에 오랫동안 발견 될 수 있습니다.
+
+> `idref` 요소의 `local` 속성은 더 이상 정규 `bean` 참조에 대한 값을 제공하지 않으므로 4.0 beans xsd에서 지원되지 않습니다. 4.0 스키마로 업그레이드 할 때 기존 `idref local` 참조를 `idref bean`으로 변경하기 만하면됩니다.
+
+`<idref />` 요소가 값을 가져 오는 일반적인 장소 (최소한 Spring 2.0 이전 버전에서)는 `ProxyFactoryBean` bean 정의에서 AOP 인터셉터의 설정에있다. 인터셉터 이름을 지정할 때 `<idref />` 요소를 사용하면 인터셉터 ID의 철자가 잘못 쓰는 것을 방지 할 수 있습니다.
+
+*References to other beans (collaborators)*
+
+`ref` 요소는 `<constructor-arg />` 또는 `<property />` 정의 요소 내부의 마지막 요소입니다. 여기에서 bean의 지정된 프로퍼티의 값을 컨테이너가 관리하는 다른 bean (collaborator)에 대한 참조로 설정한다. 참조 된 bean은 특성이 설정 될 bean의 종속성이며 필요에 따라 특성이 설정되기 전에 필요에 따라 초기화됩니다. (공동 작업자가 싱글 톤 bean 인 경우 컨테이너에 의해 이미 초기화 될 수 있습니다.) 모든 참조는 궁극적으로 다른 객체에 대한 참조입니다. 범위 지정 및 유효성 검증은 `bean`, `local` 또는 `parent` 속성을 통해 다른 오브젝트의 ID / 이름을 지정하는지 여부에 따른다.
+
+`<ref />` 태그의 bean 속성을 통해 대상 빈을 지정하는 것이 가장 일반적인 형식이며, 동일한 XML 파일에 있는지 여부에 관계없이 동일한 컨테이너 또는 상위 컨테이너에있는 모든 bean에 대한 참조를 작성할 수 있습니다. bean 속성의 값은 대상 bean의 `id` 속성과 같을 수도 있고 대상 bean의 `name` 속성에있는 값 중 하나 일 수도 있습니다.
+```
+<ref bean="someBean"/>
+```
+`parent` 속성을 통해 대상 bean을 지정하면 현재 컨테이너의 상위 컨테이너에있는 bean에 대한 참조가 작성됩니다. `parent` 속성의 값은 대상 bean의 `id` 속성 또는 대상 bean의 `name` 속성에있는 값 중 하나와 같을 수 있으며 대상 bean은 현재 bean의 부모 컨테이너에 있어야합니다. 이 bean 참조 변종은 주로 컨테이너의 계층 구조가 있고 상위 bean과 동일한 이름을 가진 프록시를 사용하여 상위 컨테이너에 기존 bean을 랩하려는 경우에 사용됩니다.
+```
+<!-- in the parent context -->
+<bean id="accountService" class="com.foo.SimpleAccountService">
+    <!-- insert dependencies as required as here -->
+</bean>
+```
+```
+<!-- in the child (descendant) context -->
+<bean id="accountService" <!-- bean name is the same as the parent bean -->
+    class="org.springframework.aop.framework.ProxyFactoryBean">
+    <property name="target">
+        <ref parent="accountService"/> <!-- notice how we refer to the parent bean -->
+    </property>
+    <!-- insert other configuration and dependencies as required here -->
+</bean>
+```
+
+> `ref` 요소의 `local` 속성은 더 이상 정규 bean 참조에 대한 값을 제공하지 않으므로 4.0 beans xsd에서 지원되지 않습니다. 4.0 스키마로 업그레이드 할 때 `ref bean`에 대한 기존의 `ref local` 참조를 변경하기 만하면됩니다.
+
+*Inner beans*
+
+`<property />` 또는 `<constructor-arg />` 요소 내의 `<bean />` 요소는 이른바 inner bean을 정의합니다.
+```
+<bean id="outer" class="...">
+    <!-- instead of using a reference to a target bean, simply define the target bean inline -->
+    <property name="target">
+        <bean class="com.example.Person"> <!-- this is the inner bean -->
+            <property name="name" value="Fiona Apple"/>
+            <property name="age" value="25"/>
+        </bean>
+    </property>
+</bean>
+```
+내부 bean 정의는 정의 된 id 나 이름을 요구하지 않는다; 지정된 경우, 컨테이너는 이러한 값을 식별자로 사용하지 않습니다. 컨테이너는 생성시 `scope`플래그도 무시합니다. 내부 bean은 항상 익명이며 항상 외부 bean으로 작성됩니다. 내부 빈을 내부 빈을 내부 bean을 내부 bean을 다른 bean과 결합시키지 않고 독립적으로 액세스 할 수는 없습니다.
+
+예를 들어 싱글 톤 빈에 포함 된 요청 범위의 내부 빈에 대해 사용자 정의 범위에서 파괴 콜백을 수신 할 수 있습니다. 내부 빈 인스턴스의 생성은 포함하는 Bean에 연결되지만 파괴 콜백으로 허용됩니다. 요청 범위의 수명주기에 참여할 수 있습니다. 이는 일반적인 시나리오는 아닙니다. 내부 빈은 일반적으로 포함 빈의 범위를 단순히 공유합니다.
+
+*Collections*
+
+`<list />`, `<set />`, `<map />` 및 `<props />` 요소에서 Java Collection 유형 `List`, `Set`, `Map` 및 `Properties`의 속성과 인수를 각각 설정합니다.
+```
+<bean id="moreComplexObject" class="example.ComplexObject">
+    <!-- results in a setAdminEmails(java.util.Properties) call -->
+    <property name="adminEmails">
+        <props>
+            <prop key="administrator">administrator@example.org</prop>
+            <prop key="support">support@example.org</prop>
+            <prop key="development">development@example.org</prop>
+        </props>
+    </property>
+    <!-- results in a setSomeList(java.util.List) call -->
+    <property name="someList">
+        <list>
+            <value>a list element followed by a reference</value>
+            <ref bean="myDataSource" />
+        </list>
+    </property>
+    <!-- results in a setSomeMap(java.util.Map) call -->
+    <property name="someMap">
+        <map>
+            <entry key="an entry" value="just some string"/>
+            <entry key ="a ref" value-ref="myDataSource"/>
+        </map>
+    </property>
+    <!-- results in a setSomeSet(java.util.Set) call -->
+    <property name="someSet">
+        <set>
+            <value>just some string</value>
+            <ref bean="myDataSource" />
+        </set>
+    </property>
+</bean>
+```
+맵 키 또는 값 또는 설정 값의 값은 다시 다음 요소 중 하나 일 수 있습니다.
+```
+bean | ref | idref | list | set | map | props | value | null
+```
+
+*Collection merging*
+
+Spring 컨테이너는 콜렉션들의 병합을 지원한다. 응용 프로그램 개발자는 상위 스타일 `<list />`, `<map />`, `<set />` 또는 `<props />` 요소를 정의하고 하위 스타일 `<list />`, `<map />`, `<set />` 또는 `<props />` 요소는 부모 컬렉션의 값을 상속하고 재정의합니다. 즉, 하위 컬렉션의 값은 부모 컬렉션에 지정된 값을 재정의하는 하위 컬렉션 요소와 함께 부모 및 자식 컬렉션의 요소를 병합 한 결과입니다.
+
+병합에 대한이 절에서는 부모 - 자식 빈 메커니즘에 대해 설명합니다. 부모 bean bean 정의에 익숙하지 않은 독자는 계속하기 전에 관련 섹션을 읽길 원할 수 있습니다.
+
+다음 예제에서는 컬렉션 병합을 보여줍니다.
+```
+<beans>
+    <bean id="parent" abstract="true" class="example.ComplexObject">
+        <property name="adminEmails">
+            <props>
+                <prop key="administrator">administrator@example.com</prop>
+                <prop key="support">support@example.com</prop>
+            </props>
+        </property>
+    </bean>
+    <bean id="child" parent="parent">
+        <property name="adminEmails">
+            <!-- the merge is specified on the child collection definition -->
+            <props merge="true">
+                <prop key="sales">sales@example.com</prop>
+                <prop key="support">support@example.co.uk</prop>
+            </props>
+        </property>
+    </bean>
+<beans>
+```
+자식 bean 정의의 `adminEmails` 속성의 `<props />` 요소에 `merge = true` 속성을 사용했음을 주목하십시오. `child` bean이 분석되고 컨테이너에 의해 인스턴스화 될 때, 결과 인스턴스에는 하위 `adminEmails` `Properties` 컬렉션과 상위 `adminEmails` `Properties` 컬렉션의 병합 결과를 포함하는 `adminEmails` `Properties` 콜렉션이 있습니다.
+```
+administrator=administrator@example.com
+sales=sales@example.com
+support=support@example.co.uk
+```
+하위 `Properties` 컬렉션의 값 집합은 부모 `<props />`의 모든 속성 요소를 상속하며 하위 값이 상위 컬렉션의 값보다 우선합니다.
+
+이 병합 동작은 `<list />`, `<map />` 및 `<set />` 컬렉션 유형과 유사하게 적용됩니다. `<list />` 요소의 특정 경우 목록 컬렉션 형식과 관련된 의미, 즉 값의 정렬 된 컬렉션 개념이 유지됩니다. 부모의 값은 모든 자식 목록의 값 앞에옵니다. `Map`, `Set` 및 `Properties` 컬렉션 유형의 경우 정렬이 없습니다. 따라서 컨테이너가 내부적으로 사용하는 연관된 `Map`, `Set` 및 `Properties` 구현 유형의 기본이되는 컬렉션 유형에는 순서 지정 의미가 적용되지 않습니다.
+
+*Limitations of collection merging*
+
+다른 컬렉션 유형 (예 :`Map` 및 `List`)을 병합 할 수 없으며 이렇게하려고하면 적절한 `Exception`이 발생합니다. `merge` 속성은 하위 상속 된 하위 정의에 지정해야합니다. 상위 콜렉션 정의에서 `merge` 속성을 지정하는 것은 불필요하며 원하는 병합을 초래하지 않습니다.
+
+*Strongly-typed collection*
+
+Java 5에서 제네릭 형식을 도입하면 강력하게 형식화 된 컬렉션을 사용할 수 있습니다. 즉, `String` 요소 만 포함 할 수있는 `Collection` 유형을 선언 할 수 있습니다 (예). Spring에 의존성을 가진 타입의 `Collection`을 bean에 삽입하는 경우 Spring의 타입 변환 지원을 활용하여 강력한 타입의 `Collection` 인스턴스의 요소가 추가되기 전에 적절한 타입으로 변환되도록 할 수 있습니다 컬렉션.
+
+```
+public class Foo {
+
+    private Map<String, Float> accounts;
+
+    public void setAccounts(Map<String, Float> accounts) {
+        this.accounts = accounts;
+    }
+}
+```
+```
+<beans>
+    <bean id="foo" class="x.y.Foo">
+        <property name="accounts">
+            <map>
+                <entry key="one" value="9.99"/>
+                <entry key="two" value="2.75"/>
+                <entry key="six" value="3.99"/>
+            </map>
+        </property>
+    </bean>
+</beans>
+```
+foo `bean`의 `accounts` 등록 정보가 주입 준비가되면 강력한 형식의 `Map<String, Float>`의 요소 유형에 대한 제네릭 정보가 리플렉션에 의해 사용 가능합니다. 따라서 Spring의 타입 변환 인프라는 다양한 값 요소를 `Float` 유형으로 인식하고 문자열 값인 `9.99`, `2.75` 및 `3.99`는 실제 `Float` 유형으로 변환됩니다.
+
+*Null and empty string values*
+
+Spring은 프로퍼티 등을위한 빈 인자를 빈 문자열로 취급한다. 다음 XML 기반 구성 메타 데이터 조각은 전자 메일 속성을 빈 문자열 값 ( "")으로 설정합니다.
+```
+<bean class="ExampleBean">
+    <property name="email" value=""/>
+</bean>
+```
+앞의 예제는 다음 Java 코드와 동일합니다.
+```
+exampleBean.setEmail("");
+```
+`<null />` 요소는 `null` 값을 처리합니다. 예 :
+```
+<bean class="ExampleBean">
+    <property name="email">
+        <null/>
+    </property>
+</bean>
+```
+위의 구성은 다음 Java 코드와 동일합니다.
+```
+exampleBean.setEmail(null);
+```
+
+*XML shortcut with the p-namespace*
+
+p-namespace를 사용하면 중첩 된 `<property />` 요소 대신 `Bean` 요소의 특성을 사용하여 속성 값 및 / 또는 공동 작업 빈을 설명 할 수 있습니다.
+
+Spring은 XML 스키마 정의를 기반으로하는 네임 스페이스로 확장 가능한 구성 형식을 지원합니다. 이 장에서 설명하는 bean 구성 형식은 XML 스키마 문서에 정의되어 있습니다. 그러나 p-namespace는 XSD 파일에 정의되어 있지 않으며 Spring의 핵심에만 존재합니다.
+
+다음 예제는 동일한 결과로 해석되는 두 개의 XML 조각을 보여줍니다. 첫번째는 표준 XML 형식을 사용하고 두번째는 p-namespace를 사용합니다.
+```
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:p="http://www.springframework.org/schema/p"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean name="classic" class="com.example.ExampleBean">
+        <property name="email" value="foo@bar.com"/>
+    </bean>
+
+    <bean name="p-namespace" class="com.example.ExampleBean"
+        p:email="foo@bar.com"/>
+</beans>
+```
+이 예는 bean 정의에서 email이라는 p-namespace의 속성을 보여줍니다. 이것은 Spring에게 프라퍼티 선언을 포함하도록 지시한다. 앞서 언급했듯이 p-namespace에는 스키마 정의가 없으므로 속성 이름에 속성 이름을 설정할 수 있습니다.
+
+이 다음 예제는 다른 bean에 대한 참조를 갖는 두 개의 bean 정의를 추가로 포함합니다.
+```
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:p="http://www.springframework.org/schema/p"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean name="john-classic" class="com.example.Person">
+        <property name="name" value="John Doe"/>
+        <property name="spouse" ref="jane"/>
+    </bean>
+
+    <bean name="john-modern"
+        class="com.example.Person"
+        p:name="John Doe"
+        p:spouse-ref="jane"/>
+
+    <bean name="jane" class="com.example.Person">
+        <property name="name" value="Jane Doe"/>
+    </bean>
+</beans>
+```
+보시다시피이 예제는 p-namespace를 사용하는 속성 값뿐만 아니라 속성 형식을 선언하는 특수 형식을 사용합니다. 첫 번째 bean 정의가 bean `john`에서 bean `jane`에 대한 참조를 작성하기 위해 `<property name = "spouse"ref = "jane"/>`을 사용하는 반면, 두 번째 bean 정의는 속성으로 `p:spouse-ref="jane"`을 사용합니다 똑같은 것. 이 경우 배우자는 속성 이름이고 `-ref` 부분은 이것이 곧은 값이 아니라 다른 bean에 대한 참조임을 나타냅니다.
+
+> p-namespace는 표준 XML 형식만큼 유연하지 않습니다. 예를 들어 속성 참조를 선언하는 형식은 `Ref`로 끝나는 속성과 충돌하지만 표준 XML 형식은 그렇지 않습니다. 3 가지 방법을 동시에 사용하는 XML 문서를 생성하지 않으려면 사용자의 접근 방식을주의 깊게 선택하고이를 팀 구성원에게 알리는 것이 좋습니다.
+
+*XML shortcut with the c-namespace*
+
+p-namespace를 가진 XML 바로 가기와 비슷하게, Spring 3.1에서 새로 소개 된 c-namespace는 중첩 된 constructor-arg 요소 대신 생성자 인수를 구성하기위한 인라인 속성의 사용을 허용합니다.
+
+c:namespace로 생성자 기반 종속성 삽입 예제를 살펴 보자.
+```
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:c="http://www.springframework.org/schema/c"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="bar" class="x.y.Bar"/>
+    <bean id="baz" class="x.y.Baz"/>
+
+    <!-- traditional declaration -->
+    <bean id="foo" class="x.y.Foo">
+        <constructor-arg ref="bar"/>
+        <constructor-arg ref="baz"/>
+        <constructor-arg value="foo@bar.com"/>
+    </bean>
+
+    <!-- c-namespace declaration -->
+    <bean id="foo" class="x.y.Foo" c:bar-ref="bar" c:baz-ref="baz" c:email="foo@bar.com"/>
+
+</beans>
+```
