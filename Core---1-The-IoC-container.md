@@ -1298,11 +1298,11 @@ bean deployment의 non-singleton, prototype 범위는 특정 bean에 대한 요�
 그러나 싱글 톤 범위의 bean이 런타임시 반복적으로 프로토 타입 범위의 빈 인스턴스를 획득하기를 원한다고 가정 해보자. Spring 컨테이너가 싱글 톤 빈을 인스턴스화하고 의존성을 해결하고 주입 할 때, 한 번만 발생하기 때문에, 프로토 타입 범위의 빈을 싱글 톤 빈에 의존성 삽입 할 수 없다. 런타임에 프로토 타입 bean의 새 인스턴스가 두 번 이상 필요하면 메소드 삽입을 참조하십시오.
 
 ### 1.5.4. Request, session, application, and WebSocket scopes
-요청, 세션, 응용 프로그램 및 websocket 범위는 웹 인식 Spring ApplicationContext 구현 (예 : XmlWebApplicationContext)을 사용하는 경우에만 사용할 수 있습니다. 이러한 범위를 ClassPathXmlApplicationContext와 같은 일반적인 Spring IoC 컨테이너와 함께 사용하면 알 수없는 Bean 범위에 대해 불평하는 IllegalStateException이 발생합니다.
+`request`, `session`, `application` 및 `websocket` 범위는 웹 인식 Spring ApplicationContext 구현 (예 : XmlWebApplicationContext)을 사용하는 경우에만 사용할 수 있습니다. 이러한 범위를 ClassPathXmlApplicationContext와 같은 일반적인 Spring IoC 컨테이너와 함께 사용하면 알 수없는 Bean 범위에 대해 불평하는 IllegalStateException이 발생합니다.
 
 *Initial web configuration*
 
-`request`, `session`, `application` 및 `websocket` 레벨 (웹 범위 콩)에서 콩의 범위 지정을 지원하려면 콩을 정의하기 전에 약간의 초기 구성이 필요합니다. (이 초기 설정은 표준 범위, `singletom` 및 `prototype`에는 필요하지 않습니다.)
+`request`, `session`, `application` 및 `websocket` 레벨 (웹 범위 bean)에서 bean의 범위 지정을 지원하려면 bean을 정의하기 전에 약간의 초기 구성이 필요합니다. (이 초기 설정은 표준 범위, `singletom` 및 `prototype`에는 필요하지 않습니다.)
 
 이 초기 설정을 수행하는 방법은 특정 Servlet 환경에 따라 다릅니다.
 
@@ -1320,7 +1320,7 @@ Spring의 `DispatcherServlet` (예를 들어, JSF 또는 Struts를 사용할 때
     ...
 </web-app>
 ```
-Alternatively, if there are issues with your listener setup, consider using Spring’s `RequestContextFilter`. The filter mapping depends on the surrounding web application configuration, so you have to change it as appropriate.
+또는 리스너 설정에 문제가있는 경우 Spring의`RequestContextFilter` 사용을 고려하십시오. 필터 매핑은 주변 웹 응용 프로그램 구성에 따라 다르므로 적절하게 변경해야합니다.
 ```
 <web-app>
     ...
@@ -1335,4 +1335,89 @@ Alternatively, if there are issues with your listener setup, consider using Spri
     ...
 </web-app>
 ```
-`DispatcherServlet`, `RequestContextListener`, and `RequestContextFilter` all do exactly the same thing, namely bind the HTTP request object to the Thread that is servicing that request. This makes beans that are request- and session-scoped available further down the call chain.
+`DispatcherServlet`,`RequestContextListener`, 그리고`RequestContextFilter`는 모두 똑같은 일을합니다. 즉, 요청을 서비스하고있는 스레드에 HTTP 요청 객체를 바인드합니다. 이렇게하면 요청 및 세션 범위의 빈을 호출 체인에서 사용할 수 있습니다.
+
+*Request scope*
+```
+<bean id="loginAction" class="com.foo.LoginAction" scope="request"/>
+```
+Spring 컨테이너는 각 HTTP 요청마다 `loginAction` bean 정의를 사용하여 `LoginAction` bean의 새로운 인스턴스를 생성한다. 즉, `loginAction` 빈은 HTTP 요청 레벨에서 범위가 지정됩니다. 동일한 `loginAction` bean 정의에서 작성된 다른 인스턴스는 상태에서 이러한 변경 사항을 볼 수 없으므로 원하는만큼 작성된 인스턴스의 내부 상태를 변경할 수 있습니다. 그것들은 개별 요청에 특정 적입니다. 요청이 처리를 완료하면 요청에 적용되는 bean은 버려집니다.
+
+주석 기반 구성 요소 또는 Java Config를 사용하는 경우 `@RequestScope` 주석을 사용하여 요청 범위에 구성 요소를 할당 할 수 있습니다.
+```
+@RequestScope
+@Component
+public class LoginAction {
+    // ...
+}
+```
+
+*Session scope*
+```
+<bean id="userPreferences" class="com.foo.UserPreferences" scope="session"/>
+```
+Spring 컨테이너는 단일 HTTP 세션의 유효 기간 동안 `userPreferences` bean 정의를 사용하여 `UserPreferences` bean의 새로운 인스턴스를 생성한다. 즉, `userPreferences` bean은 HTTP Session 레벨에서 유효 범위가 지정됩니다. 요청 범위 Bean과 마찬가지로 원하는만큼 생성 된 인스턴스의 내부 상태를 변경할 수 있으며 동일한 `userPreferences` bean 정의에서 생성 된 인스턴스를 사용하는 다른 HTTP Session 인스턴스가 이러한 변경 사항을 상태로 보지 못한다는 것을 알 수 있습니다 이는 개별 HTTP 세션에 고유하기 때문입니다. HTTP 세션이 결국 폐기되면 해당 특정 HTTP 세션으로 범위가 지정된 bean도 삭제됩니다.
+
+주석 기반 구성 요소 또는 Java Config를 사용하는 경우 `@SessionScope` 주석을 사용하여 세션 범위에 구성 요소를 할당 할 수 있습니다.
+```
+@SessionScope
+@Component
+public class UserPreferences {
+    // ...
+}
+```
+
+*Application scope*
+```
+<bean id="appPreferences" class="com.foo.AppPreferences" scope="application"/>
+```
+Spring 컨테이너는 전체 웹 애플리케이션에 대해 `appPreferences` bean 정의를 한 번 사용하여 `AppPreferences` bean의 새 인스턴스를 만듭니다. 즉, `AppPreferences` 빈은 `ServletContext` 레벨에서 범위 지정되며, 일반적인 `ServletContext` 속성으로 저장됩니다. 이것은 Spring Singleton Bean과 다소 비슷하지만 두 가지 중요한 점에서 다릅니다 : Spring `ApplicationContext`가 아닌 `ServletContext` 당 하나의 싱글 톤입니다 (특정 웹 애플리케이션에 여러 개가있을 수 있음). 실제로 노출되어 있으므로 `ServletContext` 속성으로 표시됩니다.
+
+주석 기반 구성 요소 또는 Java Config를 사용하는 경우 `@ApplicationScope` 주석을 사용하여 응용 프로그램 범위에 구성 요소를 할당 할 수 있습니다.
+```
+@ApplicationScope
+@Component
+public class AppPreferences {
+    // ...
+}
+```
+
+*Scoped beans as dependencies*
+
+Spring IoC 컨테이너는 객체 (bean)의 인스턴스화뿐만 아니라 공동 작업자 (또는 의존성)의 배선까지도 관리한다. 더 긴 수명 범위의 다른 bean에 (예를 들어) HTTP 요청 범위 지정 Bean을 삽입하려는 경우, 범위가 지정된 bean 대신 AOP 프록시를 주입하도록 선택할 수 있습니다. 즉, 범위가 지정된 객체와 동일한 공용 인터페이스를 제공하지만 관련 범위 (예 : HTTP 요청)에서 실제 대상 객체를 검색하고 실제 객체에 메소드 호출을 위임 할 수있는 프록시 객체를 주입해야합니다.
+
+> 또한 `singleton`으로 범위가 지정된 bean 사이에 `<aop : scoped-proxy />`를 사용할 수도 있습니다.이 경우 참조는 직렬화 가능하며 따라서 직렬화시 대상 싱글 톤 bean을 다시 얻을 수있는 중간 프록시를 거칩니다.
+
+> scope `prototype`의 bean에 대해 `<aop : scoped-proxy />`를 선언 할 때, 공유 된 프록시상의 모든 메소드 호출은 호출이 전달되는 새로운 목표 인스턴스의 생성으로 이어진다.
+
+> 또한 범위가 좁은 프록시 만 수명이 단축 된 짧은 범위의 bean에 액세스 할 수있는 유일한 방법은 아닙니다. 당신은 또한 당신의 주입 지점 (즉, 생성자 / setter 인수 또는 autowired 필드)을 `ObjectFactory <MyTargetBean>`으로 선언 할 수도 있습니다. `getObject ()` 호출은 필요할 때마다 요청에 따라 현재 인스턴스를 검색 할 수 있습니다. 인스턴스 또는 별도로 저장하십시오.
+
+> 확장 된 변형으로서 `getIfAvailable` 및 `getIfUnique`를 포함하여 몇 가지 추가 액세스 변형을 제공하는 `ObjectProvider <MyTargetBean>`을 선언 할 수 있습니다.
+
+> 이 JSR-330 변형은 `Provider`라고하며, `Provider <MyTargetBean>` 선언 및 모든 검색 시도에 해당하는 `get ()` 호출과 함께 사용됩니다. 전체 JSR-330에 대한 자세한 내용은 여기를 참조하십시오.
+
+다음 예제의 구성은 한 줄에 불과하지만 뒤에 나오는 "이유"와 "방법"을 이해하는 것이 중요합니다.
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:aop="http://www.springframework.org/schema/aop"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/aop
+        http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+    <!-- an HTTP Session-scoped bean exposed as a proxy -->
+    <bean id="userPreferences" class="com.foo.UserPreferences" scope="session">
+        <!-- instructs the container to proxy the surrounding bean -->
+        <aop:scoped-proxy/>
+    </bean>
+
+    <!-- a singleton-scoped bean injected with a proxy to the above bean -->
+    <bean id="userService" class="com.foo.SimpleUserService">
+        <!-- a reference to the proxied userPreferences bean -->
+        <property name="userPreferences" ref="userPreferences"/>
+    </bean>
+</beans>
+```
