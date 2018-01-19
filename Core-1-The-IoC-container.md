@@ -1421,3 +1421,16 @@ Spring IoC 컨테이너는 객체 (bean)의 인스턴스화뿐만 아니라 공�
     </bean>
 </beans>
 ```
+이러한 프록시를 생성하려면 범위가 지정된 bean 정의에 자식 `<aop : scoped-proxy />` 요소를 삽입합니다 (생성 할 프록시 유형 선택 및 XML 스키마 기반 구성 참조). `request`, `session` 및 사용자 정의 범위 수준에서 범위가 정의 된 bean 정의가 `<aop : scoped-proxy /> `요소를 필요로하는 이유는 무엇입니까? 다음 싱글 톤 bean 정의를 살펴보고 앞서 정의한 scope에 정의해야하는 것과 대조해 봅시다 (다음 `userPreferences` bean 정의는 불완전합니다).
+```
+<bean id="userPreferences" class="com.foo.UserPreferences" scope="session"/>
+
+<bean id="userManager" class="com.foo.UserManager">
+    <property name="userPreferences" ref="userPreferences"/>
+</bean>
+```
+앞의 예에서 singleton bean userManager에는 HTTP 세션 범위 bean userPreferences에 대한 참조가 삽입됩니다. 여기서 주목할 점은 userManager bean이 singleton이라는 것입니다 : 그것은 컨테이너 당 정확히 한 번 인스턴스화 될 것이고, 의존성 (이 경우에는 하나, userPreferences bean)도 한 번만 주입 될 것입니다. 즉, userManager bean은 정확히 동일한 userPreferences 객체, 즉 처음에 삽입 된 userPreferences 객체에서만 작동합니다.
+
+이것은 수명이 짧은 범위가 지정된 bean에보다 짧은 범위의 bean을 삽입 할 때 (예 : HTTP 세션 범위 협업 bean을 singleton bean에 대한 종속성으로 주입하는 경우) 원하는 동작이 아 U니다. 오히려 하나의 userManager 객체가 필요하며 HTTP Session의 수명 동안 HTTP 세션과 관련된 userPreferences 객체가 필요합니다. 따라서 컨테이너는 범위 지정 메커니즘 (HTTP 요청, 세션 등)에서 실제 UserPreferences 객체를 가져올 수있는 UserPreferences 클래스 (이상적으로는 UserPreferences 인스턴스 인 객체)와 완전히 동일한 공용 인터페이스를 제공하는 객체를 만듭니다. 컨테이너는이 UserPreferences 참조가 프록시라는 사실을 모르는 userManager bean에이 프록시 객체를 삽입합니다. 이 예제에서 UserManager 인스턴스가 종속성이 삽입 된 UserPreferences 객체에서 메소드를 호출하면 실제로는 프록시에서 메소드를 호출하고 있습니다. 그런 다음 프록시는 실제 UserPreferences 객체 (이 경우)에서 HTTP 세션을 가져오고 검색된 실제 UserPreferences 객체에 메소드 호출을 위임합니다.
+
+따라서 협업 객체에 요청 범위 및 세션 범위 콩을 주입 할 때 다음과 같은 정확하고 완전한 구성이 필요합니다.
