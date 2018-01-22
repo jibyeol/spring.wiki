@@ -1,7 +1,12 @@
 # 1. Core Technologies
+이 문서의 Core 부분은 Spring Framework의 필수적인 모든 기술을 다룹니다.
+
+가장 중요한 것은 Spring Framewrok의 IoC(Inversion of Control) 컨테이너 입니다. Spring Framework의 IoC 컨테이너의 관리는 Spring의 Aspect-Oriented Programming(AOP) 기술에 대한 포괄적인 내용과 밀접하게 연관되어있습니다. Spring Framework는 개념적으로 이해하기 쉽고, Java enterprise programming에서 AOP 요구 사항의 80%를 충족시키는 자체 AOP 프레임워크를 가지고 있습니다.
+
+Spring과 AspectJ(현재 기능면에서 가장 많고 Java enterprise 영역에서 가장 성숙한 AOP 구현)의 통합도 설명한다.
+
 * IoC(Inversion of Control) 컨테이너
 * AOP(Aspect-Oriented Programming)
-
 
 # 1. The IoC container
 ## 1.1 Spring IoC 컨테이너와 Bean에 대한 소개
