@@ -12,16 +12,16 @@ Spring과 AspectJ(현재 기능면에서 가장 많고 Java enterprise 영역에
 ## 1.1 Spring IoC 컨테이너와 Bean에 대한 소개
  IoC는 Dependency Injection(DI)이라고도 한다. 이것은 객체가 생성자 인수, 팩토리 메소드에 대한 인수 또는 팩토리 메소드에서 생성되거나 리턴된 객체 인스턴스에 설정된 특성을 통해서만 종속성, 즉 작업하는 다른 객체를 정의하는 프로세스이다. 컨테이너는 Bean을 작성할 때 이러한 종석성을 주입한다. 이 과정은 근본적으로 반전이므로 Inversion of Control(IoC)이다. IoC에서 클래스를 직접 생성하거나 Service Locator 패턴과 같은 메커니즘을 사용하여 종속성의 인스턴스 또는 위치를 제어한다.
 
-`org.springframework.beans` 및 `org.springframework.context`패키지는 Spring Framework의 IoC 컨테이너의 기초이다. `BeanFactory` 인터페이스는 모든 유형의 개체를 관리할 수 있는 고급 구성 메커니즘을 제공한다. `ApplicationContext`는 `BeanFactory`의 하위 인터페이스이다. 이것은 Spring's AOP 특징들과 통합하기 쉽다. (국제화를 위한) 메세지 자원 처리, 이벤트 발행; `WebApplicationContext`처럼 웹 응용 프로그램에서 사용하기 위한 것과 같은 응용 프로그램 계층 별 컨텍스트가 있다.
+`org.springframework.beans` 및 `org.springframework.context`패키지는 Spring Framework의 IoC 컨테이너의 기초이다. `BeanFactory` 인터페이스는 모든 유형의 개체를 관리할 수 있는 고급 구성 메커니즘을 제공한다. `ApplicationContext`는 `BeanFactory`의 하위 인터페이스이다. 이것은 Spring's AOP 특징들과 통합하기 쉽다. (국제화를 위한) 메세지 자원 처리, 이벤트 생성; `WebApplicationContext`처럼 웹 application에서 사용하기 위한 것과 같은 application-layer-specific context가 있다.
 
-즉, `BeanFactory` 구성 프레임 워크 및 기본 기능을 제공하고 `ApplicationContext` 엔터프라이즈 별 기능을 추가한다. `ApplicationContext`는 `BeanFactory` Spring의 완전한 집합체 이며 Spring의 IoC 컨테이너에 대한 설명에서 이 장에서 독점적으로 사용된다.
+즉, `BeanFactory`는 설정 프레임 워크 및 기본 기능을 제공하고 `ApplicationContext` 엔터프라이즈 별 기능을 추가한다. `ApplicationContext`는 `BeanFactory` Spring의 완전한 집합체이며 Spring의 IoC 컨테이너에 대한 설명에서 이 장에서 독점적으로 사용된다.
 
-Spring에서는 애플리케이션의 백본을 형성하고 Spring IoC 컨테이너에 의해 관리되는 객체를 Bean이라고 부른다. Bean은 Spring IoC 컨테이너에 의해 인스턴스화, 어셈블링 및 관리되는 객체이다. 그렇지 않으면 빈은 단순히 응용 프로그램의 많은 객체 중 하나이다. 빈들과 그 사이의 의존성은 컨테이너가 사용하는 컨피규레이션 메타 데이터에 반영된다.
+Spring에서는 애플리케이션의 큰틀을 형성하고 Spring IoC 컨테이너에 의해 관리되는 객체를 Bean이라고 부른다. Bean은 Spring IoC 컨테이너에 의해 인스턴스화, 어셈블링 및 관리되는 객체이다. 그렇지 않으면 빈은 단순히 응용 프로그램의 많은 객체 중 하나이다. 빈들과 그 사이의 의존성은 컨테이너가 사용하는 configuration metadata에 반영된다.
 
 ## 1.2 Container overview
-인터페이스 `org.springframework.context.ApplicationContext`는 Spring IoC 컨테이너를 나타내면서 앞서 언급한 bean을 인스턴스화, 구성 및 어셈블할 책임이 있다. 컨테이너는 구성 메타 데이터를 읽음으로써 인스턴스화, 구성 및 어셈블할 객체에 대한 지침을 가져온다. 구성 메타데이터는 XML, Java 어노테이션 또는 Java 코드로 표시된다. 이 도구를 사용하면 응용 프로그램을 구성하는 객체와 그러한 객체 간 풍부한 상호 종속성을 표현할 수 있다.
+인터페이스 `org.springframework.context.ApplicationContext`는 Spring IoC 컨테이너를 나타내면서 앞서 언급한 bean을 인스턴스화, 구성 및 어셈블할 책임이 있다. 컨테이너는 configuration metadata를 읽음으로써 인스턴스화, 구성 및 어셈블할 객체에 대한 방법을 가져온다. configuration metadata는 XML, Java 어노테이션 또는 Java 코드로 표시된다. 이 도구를 사용하면 응용 프로그램을 구성하는 객체와 그러한 객체 간 풍부한 상호 종속성을 표현할 수 있다.
 
-`ApplicationContext` 인터페이스의 여러 구현은 Spring과 함께 즉시 제공된다. 독립 실행형 응용 프로그램에서는 `ClassPathXmlApplicationContext` 또는 `FileSystemXmlApplicationContext`의 인스턴스를 만드는 것이 일반적이다. XMl은 컨피규레이션 메타데이터를 정의하기 위한 전통적인 형식이었지만 컨테이너에 Java 주석이나 코드를 메타데이터 형식으로 사용하도록 지시할 수 있다. 이러한 XML 형식은 적은 양의 XML 구성을 제공함으로써 선언적으로 추가 메타 데이터 형식을 지원한다.
+`ApplicationContext` 인터페이스의 여러 구현은 Spring과 함께 즉시 제공된다. 독립 실행형 응용 프로그램에서는 `ClassPathXmlApplicationContext` 또는 `FileSystemXmlApplicationContext`의 인스턴스를 만드는 것이 일반적이다. XML은 configuration metadata를 정의하기 위한 전통적인 형식이었지만 컨테이너에 Java 주석이나 코드를 메타데이터 형식으로 사용하도록 지시할 수 있다. 이러한 XML 형식은 적은 양의 XML 구성을 제공함으로써 선언적으로 추가 메타 데이터 형식을 지원한다.
 
 대부분 애플리케이션 시나리오에서 명시적 사용자 코드는 Spring IoC 컨테이너의 하나 이상의 인스턴스를 인스턴스화 할 필요가 없다. 예를 들어, 웹 응용 프로그램 시나리오에서 응용 프로그램의 `web.xml`파일에 있는 상용구 설명자 XML의 간단한 8줄 정도의 대충 일반적으로 충분하다. 만약 너가 SST를 사용한다면 마우스 클릭이나 키 스트로크를 거의 사용하지 않고 설정을 쉽게 작성할 수 있다.
 
