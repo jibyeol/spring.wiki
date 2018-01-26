@@ -21,7 +21,7 @@ Spring에서는 애플리케이션의 큰틀을 형성하고 Spring IoC 컨테�
 ## 1.2 Container overview
 인터페이스 `org.springframework.context.ApplicationContext`는 Spring IoC 컨테이너를 나타내면서 앞서 언급한 bean을 인스턴스화, 구성 및 어셈블할 책임이 있다. 컨테이너는 configuration metadata를 읽음으로써 인스턴스화, 구성 및 어셈블할 객체에 대한 방법을 가져온다. configuration metadata는 XML, Java 어노테이션 또는 Java 코드로 표시된다. 이 도구를 사용하면 응용 프로그램을 구성하는 객체와 그러한 객체 간 풍부한 상호 종속성을 표현할 수 있다.
 
-`ApplicationContext` 인터페이스의 여러 구현은 Spring과 함께 즉시 제공된다. 독립 실행형 응용 프로그램에서는 `ClassPathXmlApplicationContext` 또는 `FileSystemXmlApplicationContext`의 인스턴스를 만드는 것이 일반적이다. XML은 configuration metadata를 정의하기 위한 전통적인 형식이었지만 컨테이너에 Java 주석이나 코드를 메타데이터 형식으로 사용하도록 지시할 수 있다. 이러한 XML 형식은 적은 양의 XML 구성을 제공함으로써 선언적으로 추가 메타 데이터 형식을 지원한다.
+`ApplicationContext` 인터페이스의 여러 구현은 Spring과 함께 즉시 제공된다. 독립 실행형 응용 프로그램에서는 `ClassPathXmlApplicationContext` 또는 `FileSystemXmlApplicationContext`의 인스턴스를 만드는 것이 일반적이다. XML은 configuration metadata를 정의하기 위한 전통적인 형식이었지만 컨테이너에 Java annotation이나 코드를 메타데이터 형식으로 사용하도록 지시할 수 있다. 이러한 XML 형식은 적은 양의 XML 구성을 제공함으로써 선언적으로 추가 메타 데이터 형식을 지원한다.
 
 대부분 애플리케이션 시나리오에서 명시적 사용자 코드는 Spring IoC 컨테이너의 하나 이상의 인스턴스를 인스턴스화 할 필요가 없다. 예를 들어, 웹 응용 프로그램 시나리오에서 응용 프로그램의 `web.xml`파일에 있는 상용구 설명자 XML의 간단한 8줄 정도의 대충 일반적으로 충분하다. 만약 너가 SST를 사용한다면 마우스 클릭이나 키 스트로크를 거의 사용하지 않고 설정을 쉽게 작성할 수 있다.
 
@@ -230,7 +230,7 @@ XML 기반 configuration metadata에서 `id` 그리고/또는 `name` 속성을 �
 
 > [Bean Naming Conventions]
 > 규칙은 bean 이름 지을 때 인스턴스 이름과 같은 표준 Java 규칙을 사용하는 것이다. 즉, bean 이름은 소문자로 시작하고 이후로 camel-cased를 사용한다. 이런 이름의 예는 (따옴표 없이) 'accountManager', 'accountService', 'userDao', 'loginController' 등이다.
-> Bean의 이름을 계속 지정하면 구성을보다 쉽게 ​​읽고 이해할 수 있으며 Spring AOP를 사용하는 경우 이름과 관련된 콩 세트에 조언을 적용 할 때 많은 도움이된다.
+> Bean의 이름을 계속 지정하면 구성을보다 쉽게 ​​읽고 이해할 수 있으며 Spring AOP를 사용하는 경우 이름과 관련된 bean 세트에 조언을 적용 할 때 많은 도움이된다.
 
 > Classpath에서 컴포넌트 스캔을 사용하면, 위의 규칙에 따라 이름없는 컴포넌트에 대한 bean 이름을 생성한다. 기본적으로 간단한 클래스 이름을 사용하고 초기 문자를 소문자로 변환한다. 그러나 두 개 이상의 문자가 있고 첫 번째 문자와 두 번째 문자가 대문자인 경우는 원래의 대소문자가 보존된다. 이것들은 `java.beans.Introspector.decapitalize`(Spring이 여기서 사용하고 있는)와 같은 규칙이다.
 
@@ -364,7 +364,7 @@ DI는 Constructor 기반 종속성 주입 과 Setter 기반 종속성 주입 이
 
 *Constructor-based dependencyy injection*
 
-생성자 기반 DI는 컨테이너가 여러 종속 변수를 나타내는 여러 개의 인수로 생성자를 호출함으로써 수행됩니다. Bean을 생성하기위한 특정 인수를 가진 `static`팩토리 메소드를 호출하는 것은 거의 동일하며, 이 논의는 생성자와 `static`팩토리 메소드 에 대한 인수를 유사하게 취급합니다. 다음 예제는 생성자 삽입으로만 종속성 주입 될 수있는 클래스를 보여줍니다. 이 클래스에 특별한 것은 없으며 컨테이너 고유의 인터페이스, 기본 클래스 또는 주석에 의존하지 않는 POJO입니다.
+생성자 기반 DI는 컨테이너가 여러 종속 변수를 나타내는 여러 개의 인수로 생성자를 호출함으로써 수행됩니다. Bean을 생성하기위한 특정 인수를 가진 `static`팩토리 메소드를 호출하는 것은 거의 동일하며, 이 논의는 생성자와 `static`팩토리 메소드 에 대한 인수를 유사하게 취급합니다. 다음 예제는 생성자 삽입으로만 종속성 주입 될 수있는 클래스를 보여줍니다. 이 클래스에 특별한 것은 없으며 컨테이너 고유의 인터페이스, 기본 클래스 또는 annotation에 의존하지 않는 POJO입니다.
 ```
 public class SimpleMovieLister {
 
@@ -474,7 +474,7 @@ public class ExampleBean {
 
 Setter 기반 DI는 빈을 인스턴스화하기 위해 인수가없는 생성자 또는 인수가없는 `static` 팩토리 메소드를 호출 한 후 bean에서 setter 메소드를 호출하는 컨테이너에 의해 수행됩니다 .
 
-다음 예제에서는 순수한 setter 주입을 사용하여 종속성 주입만 할 수있는 클래스를 보여줍니다. 이 클래스는 일반적인 Java입니다. 이것은 컨테이너 관련 인터페이스, 기본 클래스 또는 주석에 대한 의존성이없는 POJO입니다.
+다음 예제에서는 순수한 setter 주입을 사용하여 종속성 주입만 할 수있는 클래스를 보여줍니다. 이 클래스는 일반적인 Java입니다. 이것은 컨테이너 관련 인터페이스, 기본 클래스 또는 애노테이션에 대한 의존성이없는 POJO입니다.
 ```
 public class SimpleMovieLister {
 
@@ -504,7 +504,7 @@ Spring 팀은 일반적으로 애플리케이션 구성 요소를 불변 객체�
 *Dependency resolution process*
 
 컨테이너는 다음과 같이 Bean 의존성 분석을 수행합니다.
-* `ApplicationContext`는 모든 bean을 설명하는 구성 메타 데이터로 작성되고 초기화됩니다. 구성 메타 데이터는 XML, Java 코드 또는 주석을 통해 지정 될 수 있습니다.
+* `ApplicationContext`는 모든 bean을 설명하는 구성 메타 데이터로 작성되고 초기화됩니다. 구성 메타 데이터는 XML, Java 코드 또는 annotation을 통해 지정 될 수 있습니다.
 * 각각의 빈의 의존성은 프로퍼티, 생성자 인자, 또는 정적 생성자 메소드 대신에 정적 팩토리 메소드에 대한 인수의 형태로 표현됩니다. 이러한 종속성은 bean이 실제로 작성 될 때 bean에 제공됩니다 .
 * 각 속성 또는 생성자 인수는 설정하려는 값의 실제 정의이거나 컨테이너의 다른 bean에 대한 참조입니다.
 * 값인 각 속성 또는 생성자 인수는 지정된 형식에서 해당 속성 또는 생성자 인수의 실제 유형으로 변환됩니다. 기본 스프링에 의해 같은 모든 int, long, String, boolean등과 같은 내장 타입, 문자열로 제공되는 값을 변환 할 수 있습니다.
@@ -1066,7 +1066,7 @@ autowire 동작과 autowiring이 완료된 후에 수행되는 종속성 검사�
 * 명시적인 배선을 위해 자동 배선을 포기합니다.
 * 다음 섹션에서 설명하는 것처럼 `autowire-candidate` 속성을 false로 설정하여 bean 정의에 대한 autowiring을 피하십시오.
 * `<bean />` 요소의 `primary` 속성을 true로 설정하여 단일 bean 정의를 기본 후보로 지정하십시오.
-* 주석 기반 컨테이너 구성에 설명 된대로 주석 기반 구성에서 사용 가능한보다 세밀한 제어를 구현하십시오.
+* 애노테이션 기반 컨테이너 구성에 설명 된대로 애노테이션 기반 구성에서 사용 가능한보다 세밀한 제어를 구현하십시오.
 
 *Excluding a bean from autowiring*
 
@@ -1166,7 +1166,7 @@ public abstract class CommandManager {
 ```
 commandManager로 식별 된 bean은 myCommand bean의 새 인스턴스가 필요할 때마다 자체 메소드 `createCommand ()`를 호출합니다. `myCommand` bean을 실제로 필요한 경우 프로토 타입으로 전개하는 데주의해야합니다. 싱글 톤일 경우 매번 `myCommand` bean의 동일한 인스턴스가 리턴됩니다.
 
-또는 주석 기반 구성 요소 모델 내에서 `@Lookup` 주석을 통해 조회 방법을 선언 할 수 있습니다.
+또는 애노테이션 기반 구성 요소 모델 내에서 `@Lookup` 애노테이션을 통해 조회 방법을 선언 할 수 있습니다.
 ```
 public abstract class CommandManager {
 
@@ -1194,7 +1194,7 @@ public abstract class CommandManager {
     protected abstract MyCommand createCommand();
 }
 ```
-일반적으로, 추상 주석 클래스가 기본적으로 무시되는 Spring의 컴포넌트 검색 규칙과 호환 될 수 있도록, 이러한 주석 첨부 룩업 메소드를 구체적인 스텁 구현으로 선언합니다. 이 제한은 명시 적으로 등록되거나 명시 적으로 가져온 Bean 클래스의 경우에는 적용되지 않습니다.
+일반적으로, 추상 애노테이션 클래스가 기본적으로 무시되는 Spring의 컴포넌트 검색 규칙과 호환 될 수 있도록, 이러한 애노테이션 첨부 룩업 메소드를 구체적인 스텁 구현으로 선언합니다. 이 제한은 명시 적으로 등록되거나 명시 적으로 가져온 Bean 클래스의 경우에는 적용되지 않습니다.
 
 > 다르게 범위가 지정된 대상 빈을 액세스하는 또 다른 방법은 `ObjectFactory` / `Provider` 주입 지점입니다. Scoped 빈을 종속성으로 확인하십시오.
 
@@ -1274,7 +1274,7 @@ Table 3. Bean scopes
 
 ![](https://docs.spring.io/spring/docs/5.0.2.RELEASE/spring-framework-reference/images/singleton.png)
 
-Singleton Bean에 대한 Spring의 개념은 Gang of Four (GoF) 패턴 책에 정의 된 Singleton 패턴과 다릅니다. GoF Singleton은 ClassLoader 당 하나의 특정 클래스 인스턴스 만 생성되도록 객체의 범위를 하드 코드합니다. Spring 싱글 톤의 범위는 컨테이너 및 콩마다 가장 잘 묘사됩니다. 즉, 단일 Spring 컨테이너에서 특정 클래스에 대해 하나의 bean을 정의하면 Spring 컨테이너는 해당 bean 정의로 정의 된 클래스의 인스턴스 하나만 생성합니다. 싱글 톤 범위는 Spring의 기본 범위입니다. XML에서 bean을 단일 객체로 정의하려면 다음과 같이 작성합니다.
+Singleton Bean에 대한 Spring의 개념은 Gang of Four (GoF) 패턴 책에 정의 된 Singleton 패턴과 다릅니다. GoF Singleton은 ClassLoader 당 하나의 특정 클래스 인스턴스 만 생성되도록 객체의 범위를 하드 코드합니다. Spring 싱글 톤의 범위는 컨테이너 및 bean마다 가장 잘 묘사됩니다. 즉, 단일 Spring 컨테이너에서 특정 클래스에 대해 하나의 bean을 정의하면 Spring 컨테이너는 해당 bean 정의로 정의 된 클래스의 인스턴스 하나만 생성합니다. 싱글 톤 범위는 Spring의 기본 범위입니다. XML에서 bean을 단일 객체로 정의하려면 다음과 같이 작성합니다.
 ```
 <bean id="accountService" class="com.foo.DefaultAccountService"/>
 
@@ -1348,7 +1348,7 @@ Spring의 `DispatcherServlet` (예를 들어, JSF 또는 Struts를 사용할 때
 ```
 Spring 컨테이너는 각 HTTP 요청마다 `loginAction` bean 정의를 사용하여 `LoginAction` bean의 새로운 인스턴스를 생성한다. 즉, `loginAction` 빈은 HTTP 요청 레벨에서 범위가 지정됩니다. 동일한 `loginAction` bean 정의에서 작성된 다른 인스턴스는 상태에서 이러한 변경 사항을 볼 수 없으므로 원하는만큼 작성된 인스턴스의 내부 상태를 변경할 수 있습니다. 그것들은 개별 요청에 특정 적입니다. 요청이 처리를 완료하면 요청에 적용되는 bean은 버려집니다.
 
-주석 기반 구성 요소 또는 Java Config를 사용하는 경우 `@RequestScope` 주석을 사용하여 요청 범위에 구성 요소를 할당 할 수 있습니다.
+annotation 기반 구성 요소 또는 Java Config를 사용하는 경우 `@RequestScope` annotation을 사용하여 요청 범위에 구성 요소를 할당 할 수 있습니다.
 ```
 @RequestScope
 @Component
@@ -1363,7 +1363,7 @@ public class LoginAction {
 ```
 Spring 컨테이너는 단일 HTTP 세션의 유효 기간 동안 `userPreferences` bean 정의를 사용하여 `UserPreferences` bean의 새로운 인스턴스를 생성한다. 즉, `userPreferences` bean은 HTTP Session 레벨에서 유효 범위가 지정됩니다. 요청 범위 Bean과 마찬가지로 원하는만큼 생성 된 인스턴스의 내부 상태를 변경할 수 있으며 동일한 `userPreferences` bean 정의에서 생성 된 인스턴스를 사용하는 다른 HTTP Session 인스턴스가 이러한 변경 사항을 상태로 보지 못한다는 것을 알 수 있습니다 이는 개별 HTTP 세션에 고유하기 때문입니다. HTTP 세션이 결국 폐기되면 해당 특정 HTTP 세션으로 범위가 지정된 bean도 삭제됩니다.
 
-주석 기반 구성 요소 또는 Java Config를 사용하는 경우 `@SessionScope` 주석을 사용하여 세션 범위에 구성 요소를 할당 할 수 있습니다.
+annotation 기반 구성 요소 또는 Java Config를 사용하는 경우 `@SessionScope` annotation을 사용하여 세션 범위에 구성 요소를 할당 할 수 있습니다.
 ```
 @SessionScope
 @Component
@@ -1378,7 +1378,7 @@ public class UserPreferences {
 ```
 Spring 컨테이너는 전체 웹 애플리케이션에 대해 `appPreferences` bean 정의를 한 번 사용하여 `AppPreferences` bean의 새 인스턴스를 만듭니다. 즉, `AppPreferences` 빈은 `ServletContext` 레벨에서 범위 지정되며, 일반적인 `ServletContext` 속성으로 저장됩니다. 이것은 Spring Singleton Bean과 다소 비슷하지만 두 가지 중요한 점에서 다릅니다 : Spring `ApplicationContext`가 아닌 `ServletContext` 당 하나의 싱글 톤입니다 (특정 웹 애플리케이션에 여러 개가있을 수 있음). 실제로 노출되어 있으므로 `ServletContext` 속성으로 표시됩니다.
 
-주석 기반 구성 요소 또는 Java Config를 사용하는 경우 `@ApplicationScope` 주석을 사용하여 응용 프로그램 범위에 구성 요소를 할당 할 수 있습니다.
+annotation 기반 구성 요소 또는 Java Config를 사용하는 경우 `@ApplicationScope` annotation을 사용하여 응용 프로그램 범위에 구성 요소를 할당 할 수 있습니다.
 ```
 @ApplicationScope
 @Component
@@ -1438,4 +1438,4 @@ Spring IoC 컨테이너는 객체 (bean)의 인스턴스화뿐만 아니라 공�
 
 이것은 수명이 짧은 범위가 지정된 bean에보다 짧은 범위의 bean을 삽입 할 때 (예 : HTTP 세션 범위 협업 bean을 singleton bean에 대한 종속성으로 주입하는 경우) 원하는 동작이 아 U니다. 오히려 하나의 userManager 객체가 필요하며 HTTP Session의 수명 동안 HTTP 세션과 관련된 userPreferences 객체가 필요합니다. 따라서 컨테이너는 범위 지정 메커니즘 (HTTP 요청, 세션 등)에서 실제 UserPreferences 객체를 가져올 수있는 UserPreferences 클래스 (이상적으로는 UserPreferences 인스턴스 인 객체)와 완전히 동일한 공용 인터페이스를 제공하는 객체를 만듭니다. 컨테이너는이 UserPreferences 참조가 프록시라는 사실을 모르는 userManager bean에이 프록시 객체를 삽입합니다. 이 예제에서 UserManager 인스턴스가 종속성이 삽입 된 UserPreferences 객체에서 메소드를 호출하면 실제로는 프록시에서 메소드를 호출하고 있습니다. 그런 다음 프록시는 실제 UserPreferences 객체 (이 경우)에서 HTTP 세션을 가져오고 검색된 실제 UserPreferences 객체에 메소드 호출을 위임합니다.
 
-따라서 협업 객체에 요청 범위 및 세션 범위 콩을 주입 할 때 다음과 같은 정확하고 완전한 구성이 필요합니다.
+따라서 협업 객체에 요청 범위 및 세션 범위 bean을 주입 할 때 다음과 같은 정확하고 완전한 구성이 필요합니다.
